@@ -329,15 +329,21 @@
                 <input type="text" id="customer-search-input" oninput="filterCustomers()" placeholder="Müşteri adında veya telefonda ara..." class="input-style w-full pl-12 pr-4 py-3.5 rounded-2xl text-sm font-medium">
             </div>
 
-            <div class="flex justify-between items-center mb-4">
+            <div class="flex flex-wrap justify-between items-center gap-2 mb-4">
                 <h3 class="text-xl font-bold text-slate-800 dark:text-white flex items-center gap-2">
                     Müşteriler
                     <span id="customer-count" class="text-xs font-semibold bg-slate-200 dark:bg-white/10 text-slate-700 dark:text-slate-300 px-2.5 py-1 rounded-full">0</span>
                 </h3>
-                <button onclick="exportAllCustomersToExcel()" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-xl text-xs flex items-center gap-2 transition-all shadow-md">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
-                    Tüm Liste (Excel)
-                </button>
+                <div class="flex items-center gap-2">
+                    <button onclick="exportAllCustomersToExcel()" class="px-3 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-xl text-xs flex items-center gap-1.5 transition-all shadow-md">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                        Tüm Liste (Excel)
+                    </button>
+                    <button onclick="exportAllCustomersToPDF()" class="px-3 py-2 bg-rose-600 hover:bg-rose-700 text-white font-semibold rounded-xl text-xs flex items-center gap-1.5 transition-all shadow-md">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path></svg>
+                        Tüm Liste (PDF)
+                    </button>
+                </div>
             </div>
             
             <div id="customer-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
@@ -638,8 +644,8 @@
         let currentUser = null;
         let currentCustomerId = null;
         
-        let isBalanceVisible = true; // Bakiye görünürlük durumu
-        let justLoggedIn = false;    // İlk giriş animasyonu için kontrolcü
+        let isBalanceVisible = true;
+        let justLoggedIn = false;
 
         const currencyFmt = new Intl.NumberFormat('tr-TR', { style: 'currency', currency: 'TRY' });
         const dateFmt = new Intl.DateTimeFormat('tr-TR', { day: '2-digit', month: '2-digit', year: 'numeric' });
@@ -658,7 +664,6 @@
             }
             document.getElementById('tx-date').value = new Date().toISOString().split('T')[0];
 
-            // Kayıtlı son kullanıcı adını al ve giriş formuna yaz
             const lastUser = localStorage.getItem('veresiye_last_user');
             if(lastUser) {
                 document.getElementById('login-username').value = lastUser;
@@ -754,29 +759,25 @@
             const userEl = document.getElementById('dash-username');
             const labelEl = document.getElementById('dash-user-label');
             
-            // Eğer giriş butonuna yeni basıldıysa (ilk girişse) "MERHABA" animasyonunu oynat
             if (justLoggedIn) {
                 justLoggedIn = false;
-                labelEl.classList.add('hidden'); // "Kullanıcı" yazısını geçici olarak sakla
-                userEl.textContent = "MERHABA 👋";
-                userEl.classList.add('text-lg', 'text-indigo-600', 'dark:text-indigo-400'); // Biraz büyüt ve renklendir
+                labelEl.classList.add('hidden');
+                userEl.textContent = "MERHABA";
+                userEl.classList.add('text-lg', 'text-indigo-600', 'dark:text-indigo-400');
                 
                 setTimeout(() => {
-                    // Animasyonlu şekilde küçülerek kaybolsun
                     userEl.style.transform = 'scale(0)';
                     userEl.style.opacity = '0';
                     
                     setTimeout(() => {
-                        // "Kullanıcı" yazısını geri getir ve asıl isme dönüp tekrar büyüsün
                         labelEl.classList.remove('hidden');
                         userEl.textContent = currentUser;
                         userEl.classList.remove('text-lg', 'text-indigo-600', 'dark:text-indigo-400');
                         userEl.style.transform = 'scale(1)';
                         userEl.style.opacity = '1';
-                    }, 300); // Kapanma animasyonu süresi
-                }, 3000); // 3 Saniye "MERHABA" olarak kalsın
+                    }, 300);
+                }, 3000);
             } else {
-                // Sadece sayfalar arası geçişteyse normal ismi göster
                 labelEl.classList.remove('hidden');
                 userEl.textContent = currentUser;
                 userEl.style.transform = 'scale(1)';
@@ -827,7 +828,7 @@
             document.getElementById('register-form').reset();
             document.getElementById('login-username').value = uname;
             
-            justLoggedIn = true; // Kayıt sonrası giriş animasyonu için
+            justLoggedIn = true;
             showDashboard();
             showToast("Kayıt başarılı, hoş geldiniz!", "success");
         };
@@ -851,9 +852,8 @@
             document.getElementById('login-form').reset();
             document.getElementById('login-username').value = uname;
 
-            justLoggedIn = true; // Giriş animasyonu için
+            justLoggedIn = true;
             showDashboard();
-            // showToast(`Hoş geldiniz, ${uname}`, "success"); // MERHABA ile çakışmaması için toast kapatılabilir
         };
 
         window.logout = () => {
@@ -891,10 +891,8 @@
                 return showToast("Hatalı şifre! Hesap silinemedi.", "error");
             }
             
-            // Hesabı tamamen sil
             delete appData.users[currentUser];
             
-            // Eğer kaydedilmiş son kullanıcı adı silinen hesapsa onu da temizle
             if(localStorage.getItem('veresiye_last_user') === currentUser) {
                 localStorage.removeItem('veresiye_last_user');
                 document.getElementById('login-username').value = '';
@@ -920,7 +918,6 @@
             return (appData.users[currentUser].customers || []).reduce((sum, c) => sum + getCustomerBalance(c.id), 0);
         }
 
-        // Bakiye Gizleme/Gösterme Fonksiyonu
         window.toggleBalance = () => {
             isBalanceVisible = !isBalanceVisible;
             const iconEye = document.getElementById('icon-eye');
@@ -933,7 +930,7 @@
                 iconEye.classList.add('hidden');
                 iconEyeOff.classList.remove('hidden');
             }
-            renderDashboard(); // Değeri güncellemesi için yeniden render ediyoruz
+            renderDashboard();
         };
 
         // --- MÜŞTERİ FİLTRELEME & ARAMA ---
@@ -946,7 +943,6 @@
             if(!currentUser || !appData.users[currentUser]) return;
             const total = getTotalBalance();
             
-            // Toplam Bakiye Alanını Duruma Göre Şifrele veya Göster
             const balanceEl = document.getElementById('total-balance');
             balanceEl.textContent = isBalanceVisible ? currencyFmt.format(total) : '₺ *****';
             
@@ -1201,7 +1197,7 @@
         document.getElementById('tx-qty').addEventListener('input', calcTotal);
         document.getElementById('tx-price').addEventListener('input', calcTotal);
 
-        // --- EXCEL VE PDF DIŞA AKTARMA FONKSİYONLARI ---
+        // --- EXCEL VE PDF DIŞA AKTARMA YARDIMCILARI ---
         function sanitizeTr(str) {
             if (!str) return '';
             return String(str)
@@ -1211,6 +1207,30 @@
                 .replace(/İ/g, 'I').replace(/ı/g, 'i')
                 .replace(/Ö/g, 'O').replace(/ö/g, 'o')
                 .replace(/Ç/g, 'C').replace(/ç/g, 'c');
+        }
+
+        // Excel sütun genişliklerini ve satır yüksekliklerini taşma olmayacak şekilde otomatik hesaplar
+        function applyAutoFitSheet(ws, rows, minWidths = []) {
+            const colWidths = [];
+            rows.forEach((row, rowIndex) => {
+                if (!Array.isArray(row)) return;
+                row.forEach((cell, colIndex) => {
+                    const text = cell === null || cell === undefined ? '' : String(cell);
+                    // Büyük harfler ve Türkçe karakterler için ekstra güvenlik payı (+6 karakter)
+                    const cellLen = text.length + 6;
+                    if (!colWidths[colIndex] || cellLen > colWidths[colIndex]) {
+                        colWidths[colIndex] = cellLen;
+                    }
+                });
+            });
+
+            ws['!cols'] = colWidths.map((w, idx) => ({
+                wch: Math.max(w || 14, minWidths[idx] || 14)
+            }));
+
+            ws['!rows'] = rows.map((_, idx) => ({
+                hpt: idx === 0 ? 28 : 22
+            }));
         }
 
         window.exportCustomerToExcel = () => {
@@ -1226,29 +1246,37 @@
 
             const data = [
                 ["MÜŞTERİ HESAP EKSTRESİ"],
-                ["Müşteri Adı:", customer.name],
-                ["Telefon:", customer.phone || "-"],
+                ["Müşteri Adı Soyadı:", customer.name],
+                ["Telefon Numarası:", customer.phone || "-"],
                 ["Güncel Bakiye:", currencyFmt.format(bal)],
+                ["Rapor Tarihi:", new Date().toLocaleDateString('tr-TR')],
                 [],
-                ["Tarih", "İşlem Türü", "Detay / Mal Cinsi", "Miktar", "Birim Fiyat", "Lokasyon / Ödeme Türü", "Tutar (TL)"]
+                ["Tarih", "İşlem Türü", "Detay / Malın Cinsi", "Miktar", "Birim Fiyat", "Gittiği Yer / Ödeme Türü", "Toplam Tutar"]
             ];
 
             txs.forEach(t => {
                 const isSale = t.type === 'sale';
+                const formattedAmount = (isSale ? "+" : "-") + currencyFmt.format(t.amount);
+                const formattedPrice = isSale && t.price ? currencyFmt.format(t.price) : "-";
                 data.push([
-                    t.date,
+                    dateFmt.format(new Date(t.date)),
                     isSale ? "Satış (Borç)" : "Ödeme (Tahsilat)",
                     isSale ? t.item : "Ödeme Alındı",
                     isSale ? t.qty : "-",
-                    isSale ? t.price : "-",
+                    formattedPrice,
                     isSale ? (t.location || "-") : (t.paymentType || "-"),
-                    isSale ? t.amount : -t.amount
+                    formattedAmount
                 ]);
             });
 
+            data.push([]);
+            data.push(["", "", "", "", "", "GENEL BAKİYE:", currencyFmt.format(bal)]);
+
             const ws = XLSX.utils.aoa_to_sheet(data);
+            applyAutoFitSheet(ws, data, [16, 22, 32, 14, 18, 28, 22]);
+
             const wb = XLSX.utils.book_new();
-            XLSX.utils.book_append_sheet(wb, ws, "Ekstre");
+            XLSX.utils.book_append_sheet(wb, ws, "Hesap Ekstresi");
             XLSX.writeFile(wb, `${customer.name.replace(/[^a-zA-Z0-9çğıöşüÇĞİÖŞÜ]/g, "_")}_Ekstre.xlsx`);
             showToast("Excel ekstresi indirildi.", "success");
         };
@@ -1279,13 +1307,13 @@
             const tableRows = txs.map(t => {
                 const isSale = t.type === 'sale';
                 return [
-                    t.date,
+                    dateFmt.format(new Date(t.date)),
                     sanitizeTr(isSale ? "Satis (+)" : "Odeme (-)"),
                     sanitizeTr(isSale ? t.item : "Odeme Alindi"),
                     isSale ? t.qty : "-",
-                    isSale ? `TL ${t.price}` : "-",
+                    isSale ? `TL ${Number(t.price).toFixed(2)}` : "-",
                     sanitizeTr(isSale ? (t.location || "-") : (t.paymentType || "-")),
-                    `TL ${isSale ? t.amount : -t.amount}`
+                    `TL ${(isSale ? t.amount : -t.amount).toFixed(2)}`
                 ];
             });
 
@@ -1294,7 +1322,8 @@
                 head: [[sanitizeTr('Tarih'), sanitizeTr('Tur'), sanitizeTr('Detay'), sanitizeTr('Miktar'), sanitizeTr('B.Fiyat'), sanitizeTr('Yer/Odeme'), sanitizeTr('Tutar')]],
                 body: tableRows,
                 theme: 'striped',
-                headStyles: { fillColor: [99, 102, 241] }
+                headStyles: { fillColor: [99, 102, 241] },
+                styles: { fontSize: 9, cellPadding: 3 }
             });
 
             doc.save(`${customer.name.replace(/[^a-zA-Z0-9çğıöşüÇĞİÖŞÜ]/g, "_")}_Ekstre.pdf`);
@@ -1303,31 +1332,103 @@
 
         window.exportAllCustomersToExcel = () => {
             if (!currentUser || !appData.users[currentUser]) return;
-            const customers = appData.users[currentUser].customers || [];
+            const customers = [...(appData.users[currentUser].customers || [])]
+                .sort((a, b) => a.name.localeCompare(b.name));
 
             if (customers.length === 0) {
                 return showToast("İndirilecek müşteri bulunmuyor.", "error");
             }
 
+            const totalBal = getTotalBalance();
+
             const data = [
                 ["TÜM MÜŞTERİ LİSTESİ VE BAKİYELERİ"],
                 ["Kullanıcı:", currentUser],
-                ["Tarih:", new Date().toLocaleDateString('tr-TR')],
+                ["Rapor Tarihi:", new Date().toLocaleDateString('tr-TR')],
+                ["Toplam Müşteri Sayısı:", customers.length],
+                ["Toplam Genel Alacak:", currencyFmt.format(totalBal)],
                 [],
-                ["Müşteri Adı", "Telefon Numarası", "Güncel Bakiye (TL)", "Durum"]
+                ["Sıra No", "Müşteri Adı Soyadı", "Telefon Numarası", "Güncel Bakiye", "Hesap Durumu"]
             ];
 
-            customers.forEach(c => {
+            customers.forEach((c, index) => {
                 const bal = getCustomerBalance(c.id);
                 const status = bal > 0 ? "Borçlu" : (bal < 0 ? "Alacaklı" : "Hesap Temiz");
-                data.push([c.name, c.phone || "-", bal, status]);
+                data.push([
+                    index + 1,
+                    c.name,
+                    c.phone || "-",
+                    currencyFmt.format(bal),
+                    status
+                ]);
             });
 
+            data.push([]);
+            data.push(["", "", "TOPLAM ALACAK:", currencyFmt.format(totalBal), ""]);
+
             const ws = XLSX.utils.aoa_to_sheet(data);
+            applyAutoFitSheet(ws, data, [12, 34, 22, 24, 20]);
+
             const wb = XLSX.utils.book_new();
-            XLSX.utils.book_append_sheet(wb, ws, "Musteri_Listesi");
+            XLSX.utils.book_append_sheet(wb, ws, "Müşteri Listesi");
             XLSX.writeFile(wb, `Musteri_Listesi_${currentUser}.xlsx`);
             showToast("Tüm müşteri listesi Excel olarak indirildi.", "success");
+        };
+
+        window.exportAllCustomersToPDF = () => {
+            if (!currentUser || !appData.users[currentUser]) return;
+            const customers = [...(appData.users[currentUser].customers || [])]
+                .sort((a, b) => a.name.localeCompare(b.name));
+
+            if (customers.length === 0) {
+                return showToast("İndirilecek müşteri bulunmuyor.", "error");
+            }
+
+            const totalBal = getTotalBalance();
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+
+            doc.setFontSize(18);
+            doc.text(sanitizeTr("TUM MUSTERI LISTESI VE BAKIYELERI"), 14, 20);
+
+            doc.setFontSize(11);
+            doc.text(sanitizeTr(`Kullanici: ${currentUser}`), 14, 30);
+            doc.text(sanitizeTr(`Tarih: ${new Date().toLocaleDateString('tr-TR')}`), 14, 37);
+            doc.text(sanitizeTr(`Toplam Musteri: ${customers.length}`), 14, 44);
+            doc.text(sanitizeTr(`Toplam Genel Alacak: ${currencyFmt.format(totalBal)}`), 14, 51);
+
+            const tableRows = customers.map((c, index) => {
+                const bal = getCustomerBalance(c.id);
+                const status = bal > 0 ? "Borclu" : (bal < 0 ? "Alacakli" : "Hesap Temiz");
+                return [
+                    index + 1,
+                    sanitizeTr(c.name),
+                    c.phone || "-",
+                    currencyFmt.format(bal),
+                    sanitizeTr(status)
+                ];
+            });
+
+            doc.autoTable({
+                startY: 58,
+                head: [[sanitizeTr('No'), sanitizeTr('Musteri Adi Soyadi'), sanitizeTr('Telefon'), sanitizeTr('Guncel Bakiye'), sanitizeTr('Durum')]],
+                body: tableRows,
+                foot: [['', '', sanitizeTr('TOPLAM ALACAK:'), currencyFmt.format(totalBal), '']],
+                theme: 'striped',
+                headStyles: { fillColor: [99, 102, 241] },
+                footStyles: { fillColor: [241, 245, 249], textColor: [15, 23, 42], fontStyle: 'bold' },
+                styles: { fontSize: 10, cellPadding: 3.5 },
+                columnStyles: {
+                    0: { cellWidth: 14 },
+                    1: { cellWidth: 62 },
+                    2: { cellWidth: 38 },
+                    3: { cellWidth: 40, halign: 'right' },
+                    4: { cellWidth: 28 }
+                }
+            });
+
+            doc.save(`Musteri_Listesi_${sanitizeTr(currentUser)}.pdf`);
+            showToast("Tüm müşteri listesi PDF olarak indirildi.", "success");
         };
 
         // --- FORM İŞLEMLERİ ---
@@ -1440,7 +1541,7 @@
             currentUser = newName;
             await saveData();
 
-            localStorage.setItem('veresiye_last_user', newName); // Değişen adı da kaydet
+            localStorage.setItem('veresiye_last_user', newName);
             document.getElementById('login-username').value = newName;
 
             document.getElementById('dash-username').textContent = currentUser;
