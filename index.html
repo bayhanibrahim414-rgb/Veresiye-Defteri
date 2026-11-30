@@ -89,7 +89,7 @@
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-app.js";
         import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-analytics.js";
-        import { getDatabase, ref, set, get, onValue } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-database.js";
+        import { getDatabase, ref, set, get, remove, onValue } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-database.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyC-kFC4TCaxY7aU0tBZF-rvPYVYTI8jcIU",
@@ -103,13 +103,14 @@
         };
 
         const app = initializeApp(firebaseConfig);
-        const analytics = getAnalytics(app);
+        try { getAnalytics(app); } catch (e) {}
         const db = getDatabase(app);
 
         window.firebaseDb = db;
         window.firebaseRef = ref;
         window.firebaseSet = set;
         window.firebaseGet = get;
+        window.firebaseRemove = remove;
         window.firebaseOnValue = onValue;
 
         window.dispatchEvent(new Event('firebase-ready'));
@@ -246,7 +247,7 @@
                 </div>
                 <div>
                     <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">Şifre (6 Haneli Rakam)</label>
-                    <input type="password" id="login-password" inputmode="numeric" maxlength="6" autocomplete="current-password" required class="input-style w-full px-5 py-3.5 rounded-xl text-center text-lg tracking-[0.5em] font-mono">
+                    <input type="password" id="login-password" inputmode="numeric" pattern="[0-9]*" maxlength="6" oninput="enforceNumericPin(this)" autocomplete="current-password" required class="input-style w-full px-5 py-3.5 rounded-xl text-center text-lg tracking-[0.5em] font-mono">
                 </div>
                 <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-4 rounded-xl transition-all shadow-lg mt-2">
                     Giriş Yap
@@ -271,7 +272,7 @@
                 </div>
                 <div>
                     <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">6 Haneli Rakam Şifre</label>
-                    <input type="password" id="reg-password" inputmode="numeric" maxlength="6" autocomplete="new-password" required class="input-style w-full px-5 py-3.5 rounded-xl text-center text-lg tracking-[0.5em] font-mono">
+                    <input type="password" id="reg-password" inputmode="numeric" pattern="[0-9]*" maxlength="6" oninput="enforceNumericPin(this)" autocomplete="new-password" required class="input-style w-full px-5 py-3.5 rounded-xl text-center text-lg tracking-[0.5em] font-mono">
                 </div>
                 <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-4 rounded-xl transition-all shadow-lg mt-2">
                     Kayıt Ol ve Giriş Yap
@@ -455,7 +456,7 @@
                     <h4 class="font-bold text-slate-800 dark:text-white mb-1">Şifre Değiştir</h4>
                     <p class="text-xs text-slate-500 dark:text-slate-400 mb-3">6 haneli rakam olmalıdır.</p>
                     <form id="change-password-form" class="space-y-3" onsubmit="handlePasswordChange(event)">
-                        <input type="password" id="new-password-input" inputmode="numeric" maxlength="6" required placeholder="Yeni 6 Haneli Şifre" class="input-style w-full px-4 py-2.5 rounded-xl text-center text-lg tracking-widest font-mono">
+                        <input type="password" id="new-password-input" inputmode="numeric" pattern="[0-9]*" maxlength="6" oninput="enforceNumericPin(this)" required placeholder="Yeni 6 Haneli Şifre" class="input-style w-full px-4 py-2.5 rounded-xl text-center text-lg tracking-widest font-mono">
                         <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-medium py-2.5 rounded-xl text-sm transition-all">Şifreyi Güncelle</button>
                     </form>
                 </div>
@@ -509,7 +510,7 @@
                 </div>
                 <h3 class="text-lg font-bold text-slate-800 dark:text-white mb-2">Güvenlik Doğrulaması</h3>
                 <p class="text-sm text-slate-500 dark:text-slate-400 mb-4">Hesabınızı silmek için mevcut şifrenizi girmelisiniz.</p>
-                <input type="password" id="del-account-password" inputmode="numeric" maxlength="6" placeholder="6 Haneli Şifre" class="input-style w-full px-4 py-3 rounded-xl text-center text-lg tracking-[0.5em] font-mono mb-4">
+                <input type="password" id="del-account-password" inputmode="numeric" pattern="[0-9]*" maxlength="6" oninput="enforceNumericPin(this)" placeholder="6 Haneli Şifre" class="input-style w-full px-4 py-3 rounded-xl text-center text-lg tracking-[0.5em] font-mono mb-4">
                 <div class="grid grid-cols-2 gap-3">
                     <button onclick="closeModal('delete-account-modal')" class="bg-slate-200 dark:bg-white/10 hover:bg-slate-300 text-slate-800 dark:text-white font-semibold py-3 rounded-xl transition-all">İptal</button>
                     <button onclick="confirmAccountDeletion()" class="bg-rose-600 hover:bg-rose-700 text-white font-semibold py-3 rounded-xl transition-all shadow-md">Kalıcı Olarak Sil</button>
@@ -648,7 +649,18 @@
         let justLoggedIn = false;
 
         const currencyFmt = new Intl.NumberFormat('tr-TR', { style: 'currency', currency: 'TRY' });
+        const numberFmt = new Intl.NumberFormat('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
         const dateFmt = new Intl.DateTimeFormat('tr-TR', { day: '2-digit', month: '2-digit', year: 'numeric' });
+
+        // PDF ve sade metinler için ₺ sembolü yerine '1.250,00 TL' formatı
+        function formatPlainTL(amount) {
+            return `${numberFmt.format(Number(amount) || 0)} TL`;
+        }
+
+        // Şifre alanlarına yalnızca rakam girişini zorunlu tutar
+        window.enforceNumericPin = (inputEl) => {
+            inputEl.value = inputEl.value.replace(/\D/g, '').slice(0, 6);
+        };
 
         const views = ['auth-choice-view', 'login-view', 'register-view', 'dashboard-view', 'customer-view'].map(id => document.getElementById(id));
         const themeToggle = document.getElementById('theme-toggle');
@@ -669,10 +681,12 @@
                 document.getElementById('login-username').value = lastUser;
             }
 
-            const localData = JSON.parse(localStorage.getItem('veresiye_shared_pool'));
-            if (localData && localData.users) {
-                appData = localData;
-            }
+            try {
+                const localData = JSON.parse(localStorage.getItem('veresiye_shared_pool'));
+                if (localData && localData.users) {
+                    appData = localData;
+                }
+            } catch (e) {}
 
             if (window.firebaseDb) {
                 initRealtimeSync();
@@ -685,12 +699,12 @@
 
         function initRealtimeSync() {
             try {
-                const dbRef = window.firebaseRef(window.firebaseDb, 'veresiye_pool');
+                const dbRef = window.firebaseRef(window.firebaseDb, 'veresiye_pool/users');
                 window.firebaseOnValue(dbRef, (snapshot) => {
                     if (snapshot.exists()) {
-                        const remoteData = snapshot.val();
-                        if (remoteData && remoteData.users) {
-                            appData = remoteData;
+                        const remoteUsers = snapshot.val();
+                        if (remoteUsers && typeof remoteUsers === 'object') {
+                            appData.users = remoteUsers;
                             localStorage.setItem('veresiye_shared_pool', JSON.stringify(appData));
                             
                             if (currentUser) {
@@ -703,7 +717,7 @@
                             }
                         }
                     } else if (appData.users && Object.keys(appData.users).length > 0) {
-                        window.firebaseSet(dbRef, appData);
+                        window.firebaseSet(dbRef, appData.users);
                     }
                 });
             } catch (err) {
@@ -721,14 +735,29 @@
             }
         });
 
-        async function saveData() {
+        // Kullanıcı bazlı güvenli kayıt (diğer kullanıcıların verisini ezmez)
+        async function saveUserNode(username = currentUser) {
+            if (!username || !appData.users[username]) return;
             localStorage.setItem('veresiye_shared_pool', JSON.stringify(appData));
             if (window.firebaseDb && window.firebaseRef && window.firebaseSet) {
                 try {
-                    const dbRef = window.firebaseRef(window.firebaseDb, 'veresiye_pool');
-                    await window.firebaseSet(dbRef, appData);
+                    const userRef = window.firebaseRef(window.firebaseDb, `veresiye_pool/users/${username}`);
+                    await window.firebaseSet(userRef, appData.users[username]);
                 } catch (err) {
-                    console.error("Firebase kayıt hatası:", err);
+                    console.error("Firebase kullanıcı kayıt hatası:", err);
+                }
+            }
+        }
+
+        async function deleteUserNode(username) {
+            if (!username) return;
+            localStorage.setItem('veresiye_shared_pool', JSON.stringify(appData));
+            if (window.firebaseDb && window.firebaseRef && window.firebaseRemove) {
+                try {
+                    const userRef = window.firebaseRef(window.firebaseDb, `veresiye_pool/users/${username}`);
+                    await window.firebaseRemove(userRef);
+                } catch (err) {
+                    console.error("Firebase kullanıcı silme hatası:", err);
                 }
             }
         }
@@ -799,13 +828,21 @@
         };
 
         // --- AUTH İŞLEMLERİ ---
+        function isValidFirebaseKey(str) {
+            return str && !/[.#$\[\]\/]/.test(str);
+        }
+
         window.handleRegister = async (e) => {
             e.preventDefault();
             const uname = document.getElementById('reg-username').value.trim();
             const pin = document.getElementById('reg-password').value;
 
-            if(!uname || pin.length !== 6) {
+            if(!uname || !/^\d{6}$/.test(pin)) {
                 return showToast("Kullanıcı adı girin ve şifre 6 haneli rakam olmalıdır.", "error");
+            }
+
+            if(!isValidFirebaseKey(uname)) {
+                return showToast("Kullanıcı adında nokta (.) veya özel karakter kullanmayın.", "error");
             }
 
             if(!appData.users) appData.users = {};
@@ -820,7 +857,7 @@
                 customers: [],
                 transactions: []
             };
-            await saveData();
+            await saveUserNode(uname);
 
             localStorage.setItem('veresiye_last_user', uname);
             currentUser = uname;
@@ -891,14 +928,15 @@
                 return showToast("Hatalı şifre! Hesap silinemedi.", "error");
             }
             
-            delete appData.users[currentUser];
+            const deletedUser = currentUser;
+            delete appData.users[deletedUser];
             
-            if(localStorage.getItem('veresiye_last_user') === currentUser) {
+            if(localStorage.getItem('veresiye_last_user') === deletedUser) {
                 localStorage.removeItem('veresiye_last_user');
                 document.getElementById('login-username').value = '';
             }
 
-            await saveData();
+            await deleteUserNode(deletedUser);
             closeModal('delete-account-modal');
             
             currentUser = null;
@@ -947,7 +985,7 @@
             balanceEl.textContent = isBalanceVisible ? currencyFmt.format(total) : '₺ *****';
             
             const query = (document.getElementById('customer-search-input')?.value || '').toLowerCase().trim();
-            let customers = (appData.users[currentUser].customers || []);
+            let customers = [...(appData.users[currentUser].customers || [])];
             
             if (query) {
                 customers = customers.filter(c => 
@@ -955,7 +993,7 @@
                 );
             }
 
-            customers.sort((a,b) => a.name.localeCompare(b.name));
+            customers.sort((a,b) => a.name.localeCompare(b.name, 'tr'));
             document.getElementById('customer-count').textContent = customers.length;
             
             const list = document.getElementById('customer-list');
@@ -1103,7 +1141,8 @@
             showConfirm("Müşteriyi Sil", `"${custName}" adlı müşteriyi ve tüm geçmişini silmek istiyor musunuz?`, async () => {
                 appData.users[currentUser].customers = appData.users[currentUser].customers.filter(c => c.id !== custId);
                 appData.users[currentUser].transactions = appData.users[currentUser].transactions.filter(t => t.customerId !== custId);
-                await saveData();
+                await saveUserNode();
+                renderDashboard();
                 showToast("Müşteri silindi.", "success");
             });
         };
@@ -1111,7 +1150,7 @@
         window.confirmDeleteTransaction = (txId) => {
             showConfirm("İşlemi Sil", "Bu hatalı işlemi silmek istiyor musunuz?", async () => {
                 appData.users[currentUser].transactions = appData.users[currentUser].transactions.filter(t => t.id !== txId);
-                await saveData();
+                await saveUserNode();
                 showToast("İşlem silindi.", "success");
                 renderCustomerDetail();
             });
@@ -1197,7 +1236,7 @@
         document.getElementById('tx-qty').addEventListener('input', calcTotal);
         document.getElementById('tx-price').addEventListener('input', calcTotal);
 
-        // --- EXCEL VE PDF DIŞA AKTARMA YARDIMCILARI ---
+        // --- EXCEL VE PDF DIŞA AKTARMA VE TEMİZ PAYLAŞIM YARDIMCILARI ---
         function sanitizeTr(str) {
             if (!str) return '';
             return String(str)
@@ -1209,14 +1248,19 @@
                 .replace(/Ç/g, 'C').replace(/ç/g, 'c');
         }
 
+        function sanitizeFileName(str) {
+            return sanitizeTr(str)
+                .replace(/[^a-zA-Z0-9_-]+/g, '_')
+                .replace(/^_+|_+$/g, '') || 'Rapor';
+        }
+
         // Excel sütun genişliklerini ve satır yüksekliklerini taşma olmayacak şekilde otomatik hesaplar
         function applyAutoFitSheet(ws, rows, minWidths = []) {
             const colWidths = [];
-            rows.forEach((row, rowIndex) => {
+            rows.forEach((row) => {
                 if (!Array.isArray(row)) return;
                 row.forEach((cell, colIndex) => {
                     const text = cell === null || cell === undefined ? '' : String(cell);
-                    // Büyük harfler ve Türkçe karakterler için ekstra güvenlik payı (+6 karakter)
                     const cellLen = text.length + 6;
                     if (!colWidths[colIndex] || cellLen > colWidths[colIndex]) {
                         colWidths[colIndex] = cellLen;
@@ -1233,7 +1277,47 @@
             }));
         }
 
-        window.exportCustomerToExcel = () => {
+        // Mobil cihazlarda Web Share API ile blob/email adresi olmadan yalnızca dosya + kısa açıklama paylaşır,
+        // masaüstünde ise doğrudan temiz dosya adı ile indirir.
+        async function shareOrDownloadFile(blob, fileName, shortDescription, fallbackToast) {
+            const isMobileOrTablet = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) ||
+                (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+            if (isMobileOrTablet && typeof navigator.share === 'function' && typeof navigator.canShare === 'function') {
+                try {
+                    const file = new File([blob], fileName, { type: blob.type });
+                    // url parametresi kasıtlı olarak gönderilmez; böylece WhatsApp/Mesajlar'da blob: veya sayfa adresi çıkmaz
+                    const sharePayload = {
+                        files: [file],
+                        text: shortDescription
+                    };
+                    if (navigator.canShare({ files: [file] })) {
+                        await navigator.share(sharePayload);
+                        return;
+                    }
+                } catch (err) {
+                    if (err && err.name === 'AbortError') {
+                        return;
+                    }
+                }
+            }
+
+            // Masaüstü veya Web Share desteklenmeyen ortamlarda doğrudan indirme
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = fileName;
+            a.style.display = 'none';
+            document.body.appendChild(a);
+            a.click();
+            setTimeout(() => {
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+            }, 1000);
+            showToast(fallbackToast, "success");
+        }
+
+        window.exportCustomerToExcel = async () => {
             if (!currentUser || !currentCustomerId || !appData.users[currentUser]) return;
             const customer = appData.users[currentUser].customers.find(c => c.id === currentCustomerId);
             if (!customer) return;
@@ -1243,21 +1327,22 @@
                 .sort((a,b) => new Date(a.date) - new Date(b.date));
 
             const bal = getCustomerBalance(currentCustomerId);
+            const reportDateStr = new Date().toLocaleDateString('tr-TR');
 
             const data = [
                 ["MÜŞTERİ HESAP EKSTRESİ"],
                 ["Müşteri Adı Soyadı:", customer.name],
                 ["Telefon Numarası:", customer.phone || "-"],
-                ["Güncel Bakiye:", currencyFmt.format(bal)],
-                ["Rapor Tarihi:", new Date().toLocaleDateString('tr-TR')],
+                ["Güncel Bakiye:", formatPlainTL(bal)],
+                ["Rapor Tarihi:", reportDateStr],
                 [],
                 ["Tarih", "İşlem Türü", "Detay / Malın Cinsi", "Miktar", "Birim Fiyat", "Gittiği Yer / Ödeme Türü", "Toplam Tutar"]
             ];
 
             txs.forEach(t => {
                 const isSale = t.type === 'sale';
-                const formattedAmount = (isSale ? "+" : "-") + currencyFmt.format(t.amount);
-                const formattedPrice = isSale && t.price ? currencyFmt.format(t.price) : "-";
+                const formattedAmount = (isSale ? "+" : "-") + formatPlainTL(t.amount);
+                const formattedPrice = isSale && t.price ? formatPlainTL(t.price) : "-";
                 data.push([
                     dateFmt.format(new Date(t.date)),
                     isSale ? "Satış (Borç)" : "Ödeme (Tahsilat)",
@@ -1270,18 +1355,28 @@
             });
 
             data.push([]);
-            data.push(["", "", "", "", "", "GENEL BAKİYE:", currencyFmt.format(bal)]);
+            data.push(["", "", "", "", "", "GENEL BAKİYE:", formatPlainTL(bal)]);
 
             const ws = XLSX.utils.aoa_to_sheet(data);
             applyAutoFitSheet(ws, data, [16, 22, 32, 14, 18, 28, 22]);
 
             const wb = XLSX.utils.book_new();
+            wb.Props = {
+                Title: `${customer.name} Hesap Ekstresi`,
+                Subject: "Müşteri Hesap Ekstresi",
+                Author: "Veresiye Defteri"
+            };
             XLSX.utils.book_append_sheet(wb, ws, "Hesap Ekstresi");
-            XLSX.writeFile(wb, `${customer.name.replace(/[^a-zA-Z0-9çğıöşüÇĞİÖŞÜ]/g, "_")}_Ekstre.xlsx`);
-            showToast("Excel ekstresi indirildi.", "success");
+
+            const wbOut = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
+            const blob = new Blob([wbOut], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+            const fileName = `${sanitizeFileName(customer.name)}_Hesap_Ekstresi.xlsx`;
+            const description = `${customer.name} - Müşteri Hesap Ekstresi (Güncel Bakiye: ${formatPlainTL(bal)})`;
+
+            await shareOrDownloadFile(blob, fileName, description, "Excel ekstresi indirildi.");
         };
 
-        window.exportCustomerToPDF = () => {
+        window.exportCustomerToPDF = async () => {
             if (!currentUser || !currentCustomerId || !appData.users[currentUser]) return;
             const customer = appData.users[currentUser].customers.find(c => c.id === currentCustomerId);
             if (!customer) return;
@@ -1291,9 +1386,17 @@
                 .sort((a,b) => new Date(a.date) - new Date(b.date));
 
             const bal = getCustomerBalance(currentCustomerId);
+            const reportDateStr = new Date().toLocaleDateString('tr-TR');
 
             const { jsPDF } = window.jspdf;
             const doc = new jsPDF();
+
+            doc.setProperties({
+                title: sanitizeTr(`${customer.name} - Hesap Ekstresi`),
+                subject: sanitizeTr("Musteri Hesap Ekstresi"),
+                author: "Veresiye Defteri",
+                creator: "Veresiye Defteri"
+            });
 
             doc.setFontSize(18);
             doc.text(sanitizeTr("MUSTERI HESAP EKSTRESI"), 14, 20);
@@ -1301,19 +1404,20 @@
             doc.setFontSize(11);
             doc.text(sanitizeTr(`Musteri: ${customer.name}`), 14, 30);
             doc.text(sanitizeTr(`Telefon: ${customer.phone || '-'}`), 14, 37);
-            doc.text(sanitizeTr(`Guncel Bakiye: ${currencyFmt.format(bal)}`), 14, 44);
-            doc.text(sanitizeTr(`Tarih: ${new Date().toLocaleDateString('tr-TR')}`), 14, 51);
+            doc.text(sanitizeTr(`Guncel Bakiye: ${formatPlainTL(bal)}`), 14, 44);
+            doc.text(sanitizeTr(`Tarih: ${reportDateStr}`), 14, 51);
 
             const tableRows = txs.map(t => {
                 const isSale = t.type === 'sale';
+                const signedAmount = (isSale ? "+" : "-") + formatPlainTL(t.amount);
                 return [
                     dateFmt.format(new Date(t.date)),
                     sanitizeTr(isSale ? "Satis (+)" : "Odeme (-)"),
                     sanitizeTr(isSale ? t.item : "Odeme Alindi"),
                     isSale ? t.qty : "-",
-                    isSale ? `TL ${Number(t.price).toFixed(2)}` : "-",
+                    isSale && t.price ? formatPlainTL(t.price) : "-",
                     sanitizeTr(isSale ? (t.location || "-") : (t.paymentType || "-")),
-                    `TL ${(isSale ? t.amount : -t.amount).toFixed(2)}`
+                    signedAmount
                 ];
             });
 
@@ -1321,32 +1425,42 @@
                 startY: 58,
                 head: [[sanitizeTr('Tarih'), sanitizeTr('Tur'), sanitizeTr('Detay'), sanitizeTr('Miktar'), sanitizeTr('B.Fiyat'), sanitizeTr('Yer/Odeme'), sanitizeTr('Tutar')]],
                 body: tableRows,
+                foot: [['', '', '', '', '', sanitizeTr('GENEL BAKIYE:'), formatPlainTL(bal)]],
                 theme: 'striped',
                 headStyles: { fillColor: [99, 102, 241] },
-                styles: { fontSize: 9, cellPadding: 3 }
+                footStyles: { fillColor: [241, 245, 249], textColor: [15, 23, 42], fontStyle: 'bold' },
+                styles: { fontSize: 9, cellPadding: 3 },
+                columnStyles: {
+                    4: { halign: 'right' },
+                    6: { halign: 'right' }
+                }
             });
 
-            doc.save(`${customer.name.replace(/[^a-zA-Z0-9çğıöşüÇĞİÖŞÜ]/g, "_")}_Ekstre.pdf`);
-            showToast("PDF ekstresi indirildi.", "success");
+            const pdfBlob = doc.output('blob');
+            const fileName = `${sanitizeFileName(customer.name)}_Hesap_Ekstresi.pdf`;
+            const description = `${customer.name} - Müşteri Hesap Ekstresi (Güncel Bakiye: ${formatPlainTL(bal)})`;
+
+            await shareOrDownloadFile(pdfBlob, fileName, description, "PDF ekstresi indirildi.");
         };
 
-        window.exportAllCustomersToExcel = () => {
+        window.exportAllCustomersToExcel = async () => {
             if (!currentUser || !appData.users[currentUser]) return;
             const customers = [...(appData.users[currentUser].customers || [])]
-                .sort((a, b) => a.name.localeCompare(b.name));
+                .sort((a, b) => a.name.localeCompare(b.name, 'tr'));
 
             if (customers.length === 0) {
                 return showToast("İndirilecek müşteri bulunmuyor.", "error");
             }
 
             const totalBal = getTotalBalance();
+            const reportDateStr = new Date().toLocaleDateString('tr-TR');
 
             const data = [
                 ["TÜM MÜŞTERİ LİSTESİ VE BAKİYELERİ"],
                 ["Kullanıcı:", currentUser],
-                ["Rapor Tarihi:", new Date().toLocaleDateString('tr-TR')],
+                ["Rapor Tarihi:", reportDateStr],
                 ["Toplam Müşteri Sayısı:", customers.length],
-                ["Toplam Genel Alacak:", currencyFmt.format(totalBal)],
+                ["Toplam Genel Alacak:", formatPlainTL(totalBal)],
                 [],
                 ["Sıra No", "Müşteri Adı Soyadı", "Telefon Numarası", "Güncel Bakiye", "Hesap Durumu"]
             ];
@@ -1358,44 +1472,62 @@
                     index + 1,
                     c.name,
                     c.phone || "-",
-                    currencyFmt.format(bal),
+                    formatPlainTL(bal),
                     status
                 ]);
             });
 
             data.push([]);
-            data.push(["", "", "TOPLAM ALACAK:", currencyFmt.format(totalBal), ""]);
+            data.push(["", "", "TOPLAM ALACAK:", formatPlainTL(totalBal), ""]);
 
             const ws = XLSX.utils.aoa_to_sheet(data);
             applyAutoFitSheet(ws, data, [12, 34, 22, 24, 20]);
 
             const wb = XLSX.utils.book_new();
+            wb.Props = {
+                Title: "Tüm Müşteri Listesi ve Bakiyeleri",
+                Subject: "Müşteri Bakiye Listesi",
+                Author: "Veresiye Defteri"
+            };
             XLSX.utils.book_append_sheet(wb, ws, "Müşteri Listesi");
-            XLSX.writeFile(wb, `Musteri_Listesi_${currentUser}.xlsx`);
-            showToast("Tüm müşteri listesi Excel olarak indirildi.", "success");
+
+            const wbOut = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
+            const blob = new Blob([wbOut], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+            const fileName = `Tum_Musteri_Listesi_${reportDateStr.replace(/\./g, '_')}.xlsx`;
+            const description = `Tüm Müşteri Listesi ve Bakiyeleri (${customers.length} Müşteri - Toplam Alacak: ${formatPlainTL(totalBal)})`;
+
+            await shareOrDownloadFile(blob, fileName, description, "Tüm müşteri listesi Excel olarak indirildi.");
         };
 
-        window.exportAllCustomersToPDF = () => {
+        window.exportAllCustomersToPDF = async () => {
             if (!currentUser || !appData.users[currentUser]) return;
             const customers = [...(appData.users[currentUser].customers || [])]
-                .sort((a, b) => a.name.localeCompare(b.name));
+                .sort((a, b) => a.name.localeCompare(b.name, 'tr'));
 
             if (customers.length === 0) {
                 return showToast("İndirilecek müşteri bulunmuyor.", "error");
             }
 
             const totalBal = getTotalBalance();
+            const reportDateStr = new Date().toLocaleDateString('tr-TR');
             const { jsPDF } = window.jspdf;
             const doc = new jsPDF();
+
+            doc.setProperties({
+                title: sanitizeTr("Tum Musteri Listesi ve Bakiyeleri"),
+                subject: sanitizeTr("Musteri Bakiye Listesi"),
+                author: "Veresiye Defteri",
+                creator: "Veresiye Defteri"
+            });
 
             doc.setFontSize(18);
             doc.text(sanitizeTr("TUM MUSTERI LISTESI VE BAKIYELERI"), 14, 20);
 
             doc.setFontSize(11);
             doc.text(sanitizeTr(`Kullanici: ${currentUser}`), 14, 30);
-            doc.text(sanitizeTr(`Tarih: ${new Date().toLocaleDateString('tr-TR')}`), 14, 37);
+            doc.text(sanitizeTr(`Tarih: ${reportDateStr}`), 14, 37);
             doc.text(sanitizeTr(`Toplam Musteri: ${customers.length}`), 14, 44);
-            doc.text(sanitizeTr(`Toplam Genel Alacak: ${currencyFmt.format(totalBal)}`), 14, 51);
+            doc.text(sanitizeTr(`Toplam Genel Alacak: ${formatPlainTL(totalBal)}`), 14, 51);
 
             const tableRows = customers.map((c, index) => {
                 const bal = getCustomerBalance(c.id);
@@ -1404,7 +1536,7 @@
                     index + 1,
                     sanitizeTr(c.name),
                     c.phone || "-",
-                    currencyFmt.format(bal),
+                    formatPlainTL(bal),
                     sanitizeTr(status)
                 ];
             });
@@ -1413,7 +1545,7 @@
                 startY: 58,
                 head: [[sanitizeTr('No'), sanitizeTr('Musteri Adi Soyadi'), sanitizeTr('Telefon'), sanitizeTr('Guncel Bakiye'), sanitizeTr('Durum')]],
                 body: tableRows,
-                foot: [['', '', sanitizeTr('TOPLAM ALACAK:'), currencyFmt.format(totalBal), '']],
+                foot: [['', '', sanitizeTr('TOPLAM ALACAK:'), formatPlainTL(totalBal), '']],
                 theme: 'striped',
                 headStyles: { fillColor: [99, 102, 241] },
                 footStyles: { fillColor: [241, 245, 249], textColor: [15, 23, 42], fontStyle: 'bold' },
@@ -1427,8 +1559,11 @@
                 }
             });
 
-            doc.save(`Musteri_Listesi_${sanitizeTr(currentUser)}.pdf`);
-            showToast("Tüm müşteri listesi PDF olarak indirildi.", "success");
+            const pdfBlob = doc.output('blob');
+            const fileName = `Tum_Musteri_Listesi_${reportDateStr.replace(/\./g, '_')}.pdf`;
+            const description = `Tüm Müşteri Listesi ve Bakiyeleri (${customers.length} Müşteri - Toplam Alacak: ${formatPlainTL(totalBal)})`;
+
+            await shareOrDownloadFile(pdfBlob, fileName, description, "Tüm müşteri listesi PDF olarak indirildi.");
         };
 
         // --- FORM İŞLEMLERİ ---
@@ -1439,7 +1574,8 @@
             if(name) {
                 if(!appData.users[currentUser].customers) appData.users[currentUser].customers = [];
                 appData.users[currentUser].customers.push({ id: Date.now().toString(), name, phone });
-                await saveData();
+                await saveUserNode();
+                renderDashboard();
                 closeModal('add-customer-modal');
                 showToast('Müşteri eklendi', 'success');
             }
@@ -1455,7 +1591,7 @@
                 if (customer) {
                     customer.name = name;
                     customer.phone = phone;
-                    await saveData();
+                    await saveUserNode();
                     
                     document.getElementById('detail-customer-name').textContent = customer.name;
                     document.getElementById('detail-customer-phone').textContent = customer.phone ? `Tel: ${customer.phone}` : 'Telefon Belirtilmemiş';
@@ -1510,7 +1646,7 @@
                     appData.users[currentUser].transactions.push(tx);
                 }
 
-                await saveData();
+                await saveUserNode();
                 closeModal('transaction-modal');
                 showToast(editId ? 'İşlem güncellendi' : 'İşlem kaydedildi', 'success');
                 renderCustomerDetail();
@@ -1522,6 +1658,10 @@
             e.preventDefault();
             const newName = document.getElementById('new-username-input').value.trim();
             if(!newName) return;
+
+            if(!isValidFirebaseKey(newName)) {
+                return showToast("Kullanıcı adında nokta (.) veya özel karakter kullanmayın.", "error");
+            }
 
             if(appData.users[newName]) {
                 return showToast("Bu kullanıcı adı zaten kullanımda!", "error");
@@ -1535,11 +1675,14 @@
                 return showToast("Kullanıcı adı ayda sadece 1 defa değiştirilebilir!", "error");
             }
 
+            const oldUser = currentUser;
             userData.lastUsernameChange = now;
             appData.users[newName] = userData;
-            delete appData.users[currentUser];
+            delete appData.users[oldUser];
             currentUser = newName;
-            await saveData();
+
+            await saveUserNode(newName);
+            await deleteUserNode(oldUser);
 
             localStorage.setItem('veresiye_last_user', newName);
             document.getElementById('login-username').value = newName;
@@ -1553,12 +1696,12 @@
             e.preventDefault();
             const newPin = document.getElementById('new-password-input').value;
 
-            if(newPin.length !== 6) {
+            if(!/^\d{6}$/.test(newPin)) {
                 return showToast("Şifre 6 haneli rakam olmalıdır.", "error");
             }
 
             appData.users[currentUser].pin = newPin;
-            await saveData();
+            await saveUserNode();
             document.getElementById('change-password-form').reset();
             showToast("Şifreniz güncellendi.", "success");
         };
