@@ -220,7 +220,7 @@
 
     <div id="toast-container" class="fixed bottom-6 left-1/2 transform -translate-x-1/2 flex flex-col gap-3 w-full max-w-sm px-4 z-[9999]"></div>
 
-    <!-- GİRİŞ / KAYIT SEÇİM EKRANI (Telefon, Tablet & Bilgisayar Uyumlu) -->
+    <!-- GİRİŞ / KAYIT SEÇİM EKRANI -->
     <div id="auth-choice-view" class="flex-1 flex items-center justify-center p-4 sm:p-6 lg:p-10 min-h-screen">
         <div class="card-panel rounded-3xl w-full max-w-md lg:max-w-4xl overflow-hidden grid grid-cols-1 lg:grid-cols-2 shadow-xl">
             <!-- Sol Tanıtım Alanı (Masaüstünde görünür) -->
@@ -425,7 +425,7 @@
                         </div>
                     </div>
                     
-                    <!-- Müşteri Kartları (Dikey tablette 2 sütun, masaüstü sol panelde 1 sütun kaydırılabilir) -->
+                    <!-- Müşteri Kartları -->
                     <div id="customer-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-1 gap-3 lg:max-h-[calc(100vh-385px)] lg:overflow-y-auto lg:pr-1"></div>
                     
                     <div id="empty-state" class="hidden card-panel rounded-3xl text-center py-12 px-6">
@@ -440,7 +440,7 @@
                 <!-- SAĞ PANEL: Müşteri Detayı ve İşlem Geçmişi -->
                 <section id="right-pane" class="hidden lg:block lg:col-span-7 xl:col-span-8">
                     <!-- Masaüstünde Henüz Müşteri Seçilmediğinde Gösterilen Karşılama Paneli -->
-                    <div id="desktop-empty-detail" class="hidden lg:flex card-panel rounded-3xl p-12 text-center flex-col items-center justify-center min-h-[520px]">
+                    <div id="desktop-empty-detail" class="hidden card-panel rounded-3xl p-12 text-center flex-col items-center justify-center min-h-[520px]">
                         <div class="w-20 h-20 rounded-3xl bg-indigo-50 dark:bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center mb-5 border border-indigo-100 dark:border-indigo-500/20">
                             <svg class="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
                         </div>
@@ -448,9 +448,9 @@
                         <p class="text-slate-500 dark:text-slate-400 text-sm max-w-md">Satış eklemek, ödeme almak veya hesap ekstresini görüntülemek için sol taraftaki listeden bir müşteri seçin.</p>
                     </div>
 
-                    <!-- Seçili Müşterinin Detay ve İşlem Ekranı -->
+                    <!-- Seçili Müşterinin Detay ve İşlem Ekranı (Müşteri seçilince sağ alanın tamamını kaplar) -->
                     <div id="customer-detail-wrapper" class="hidden space-y-6">
-                        <!-- Müşteri Başlık ve Bakiye Kartı (Masaüstünde Yan Yana) -->
+                        <!-- Müşteri Başlık ve Bakiye Kartı -->
                         <div class="card-panel rounded-3xl p-6 sm:p-8 shadow-sm">
                             <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 pb-6 border-b border-slate-200 dark:border-white/10">
                                 <div class="flex items-center gap-4 min-w-0">
@@ -514,7 +514,7 @@
                             <div id="transaction-list" class="md:hidden space-y-3"></div>
 
                             <!-- Tablet ve Bilgisayarda Düzenli Tablo Görünümü -->
-                            <div id="transaction-table-wrapper" class="hidden md:block overflow-x-auto rounded-2xl border border-slate-200 dark:border-white/10">
+                            <div id="transaction-table-wrapper" class="hidden overflow-x-auto rounded-2xl border border-slate-200 dark:border-white/10">
                                 <table class="w-full text-left border-collapse">
                                     <thead>
                                         <tr class="bg-slate-50 dark:bg-white/5 text-slate-500 dark:text-slate-400 text-xs uppercase tracking-wider border-b border-slate-200 dark:border-white/10">
@@ -932,10 +932,12 @@
                 if (mobileFab) mobileFab.classList.add('hidden');
 
                 if (currentCustomerId) {
+                    // Müşteri seçilince bekleme kutusu gizlenir, sağ panelin tamamını müşteri detayları kaplar
                     desktopEmpty.classList.add('hidden');
                     desktopEmpty.classList.remove('flex');
                     detailWrapper.classList.remove('hidden');
                 } else {
+                    // Müşteri seçili değilken sağda karşılama alanı görünür
                     desktopEmpty.classList.remove('hidden');
                     desktopEmpty.classList.add('flex');
                     detailWrapper.classList.add('hidden');
@@ -1289,6 +1291,7 @@
             } else {
                 empty.classList.add('hidden');
                 list.classList.remove('hidden');
+                tableWrapper.classList.remove('hidden');
                 tableWrapper.classList.add('md:block');
                 
                 txs.forEach(tx => {
