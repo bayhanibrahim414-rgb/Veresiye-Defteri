@@ -2,7 +2,7 @@
 <html lang="tr" class="light">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <meta name="apple-mobile-web-app-title" content="Veresiye Defteri">
@@ -118,28 +118,24 @@
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
         
-        * {
+        *, *::before, *::after {
             box-sizing: border-box;
-            user-select: none;
-            -webkit-user-select: none;
-            -webkit-touch-callout: none;
+            user-select: none !important;
+            -webkit-user-select: none !important;
+            -moz-user-select: none !important;
+            -ms-user-select: none !important;
+            -webkit-touch-callout: none !important;
+            -webkit-tap-highlight-color: transparent;
             touch-action: manipulation;
         }
 
-        @media (min-width: 1024px) {
-            * {
-                user-select: auto;
-                -webkit-user-select: auto;
-            }
-            button, [role="button"] {
-                user-select: none;
-                -webkit-user-select: none;
-            }
-        }
-
         input, textarea, select {
-            user-select: text;
-            -webkit-user-select: text;
+            user-select: text !important;
+            -webkit-user-select: text !important;
+            -moz-user-select: text !important;
+            -ms-user-select: text !important;
+            -webkit-touch-callout: default !important;
+            font-size: 16px !important;
         }
 
         html, body {
@@ -150,6 +146,7 @@
             background-color: #f8fafc;
             color: #0f172a;
             transition: background-color 0.3s, color 0.3s;
+            overscroll-behavior-y: none;
         }
 
         body {
@@ -359,7 +356,7 @@
                         <span class="hidden xl:inline text-xs font-semibold">Ayarlar</span>
                     </button>
 
-                    <button onclick="logout()" class="p-2.5 rounded-xl hover:bg-rose-50 dark:hover:bg-rose-500/10 text-rose-500 dark:text-rose-400 transition-colors flex items-center gap-1.5" title="Çıkış Yap">
+                    <button onclick="confirmLogout()" class="p-2.5 rounded-xl hover:bg-rose-50 dark:hover:bg-rose-500/10 text-rose-500 dark:text-rose-400 transition-colors flex items-center gap-1.5" title="Çıkış Yap">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path></svg>
                         <span class="hidden xl:inline text-xs font-semibold">Çıkış</span>
                     </button>
@@ -753,7 +750,7 @@
     <!-- ONAY MODALI -->
     <div id="confirm-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
         <div class="card-panel rounded-3xl w-full max-w-sm p-6 text-center transform transition-all modal-enter" id="confirm-content">
-            <div class="w-12 h-12 bg-rose-100 dark:bg-rose-500/20 text-rose-500 rounded-full flex items-center justify-center mx-auto mb-4">
+            <div id="confirm-icon-wrapper" class="w-12 h-12 bg-rose-100 dark:bg-rose-500/20 text-rose-500 rounded-full flex items-center justify-center mx-auto mb-4">
                 <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
             </div>
             <h3 id="confirm-title" class="text-lg font-bold text-slate-800 dark:text-white mb-2">Silme Onayı</h3>
@@ -771,7 +768,7 @@
         let currentCustomerId = null;
         let currentCustomerFilter = 'all';
         
-        let isBalanceVisible = true;
+        let isBalanceVisible = localStorage.getItem('veresiye_balance_visible') !== 'false';
         let justLoggedIn = false;
 
         const currencyFmt = new Intl.NumberFormat('tr-TR', { style: 'currency', currency: 'TRY' });
@@ -786,8 +783,61 @@
             inputEl.value = inputEl.value.replace(/\D/g, '').slice(0, 6);
         };
 
+        // Ekranda yazı seçme, basılı tutma menüsü ve parmakla/çift dokunuşla büyüme engeli
+        (function lockScreenInteractions() {
+            const isEditable = (el) => {
+                if (!el || !el.tagName) return false;
+                const tag = el.tagName.toUpperCase();
+                return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || el.isContentEditable;
+            };
+
+            document.addEventListener('contextmenu', (e) => {
+                if (!isEditable(e.target)) {
+                    e.preventDefault();
+                }
+            }, { passive: false });
+
+            document.addEventListener('selectstart', (e) => {
+                if (!isEditable(e.target)) {
+                    e.preventDefault();
+                }
+            }, { passive: false });
+
+            document.addEventListener('gesturestart', (e) => e.preventDefault(), { passive: false });
+            document.addEventListener('gesturechange', (e) => e.preventDefault(), { passive: false });
+            document.addEventListener('gestureend', (e) => e.preventDefault(), { passive: false });
+
+            let lastTouchEnd = 0;
+            document.addEventListener('touchend', (e) => {
+                const now = Date.now();
+                if (now - lastTouchEnd <= 300) {
+                    e.preventDefault();
+                }
+                lastTouchEnd = now;
+            }, { passive: false });
+
+            document.addEventListener('touchmove', (e) => {
+                if (e.touches && e.touches.length > 1) {
+                    e.preventDefault();
+                }
+            }, { passive: false });
+        })();
+
         const authViews = ['auth-choice-view', 'login-view', 'register-view', 'dashboard-view'].map(id => document.getElementById(id));
         const themeToggle = document.getElementById('theme-toggle');
+
+        function syncBalanceEyeIcons() {
+            const iconEye = document.getElementById('icon-eye');
+            const iconEyeOff = document.getElementById('icon-eye-off');
+            if (!iconEye || !iconEyeOff) return;
+            if (isBalanceVisible) {
+                iconEye.classList.remove('hidden');
+                iconEyeOff.classList.add('hidden');
+            } else {
+                iconEye.classList.add('hidden');
+                iconEyeOff.classList.remove('hidden');
+            }
+        }
 
         window.onload = async () => {
             const savedTheme = localStorage.getItem('veresiye_theme') || 'light';
@@ -798,6 +848,10 @@
                 document.documentElement.classList.remove('dark');
                 themeToggle.checked = false;
             }
+
+            isBalanceVisible = localStorage.getItem('veresiye_balance_visible') !== 'false';
+            syncBalanceEyeIcons();
+
             document.getElementById('tx-date').value = new Date().toISOString().split('T')[0];
 
             const lastUser = localStorage.getItem('veresiye_last_user');
@@ -925,25 +979,21 @@
             const mobileFab = document.getElementById('mobile-fab');
 
             if (isDesktop) {
-                // Masaüstü & Yatay Tablet: İki panel yan yana açık
                 leftPane.classList.remove('hidden');
                 rightPane.classList.remove('hidden');
                 mobileBackBtn.classList.add('hidden');
                 if (mobileFab) mobileFab.classList.add('hidden');
 
                 if (currentCustomerId) {
-                    // Müşteri seçilince bekleme kutusu gizlenir, sağ panelin tamamını müşteri detayları kaplar
                     desktopEmpty.classList.add('hidden');
                     desktopEmpty.classList.remove('flex');
                     detailWrapper.classList.remove('hidden');
                 } else {
-                    // Müşteri seçili değilken sağda karşılama alanı görünür
                     desktopEmpty.classList.remove('hidden');
                     desktopEmpty.classList.add('flex');
                     detailWrapper.classList.add('hidden');
                 }
             } else {
-                // Telefon & Dikey Tablet: Ekranlar arası geçiş
                 desktopEmpty.classList.add('hidden');
                 desktopEmpty.classList.remove('flex');
 
@@ -978,6 +1028,9 @@
         window.showDashboard = () => {
             if (!currentUser) return;
             currentCustomerId = null;
+
+            isBalanceVisible = localStorage.getItem('veresiye_balance_visible') !== 'false';
+            syncBalanceEyeIcons();
             
             const userEl = document.getElementById('dash-username');
             const labelEl = document.getElementById('dash-user-label');
@@ -1095,6 +1148,12 @@
             showDashboard();
         };
 
+        window.confirmLogout = () => {
+            showConfirm("Çıkış Onayı", "Hesabınızdan çıkış yapmak istediğinize emin misiniz?", () => {
+                logout();
+            }, "Çıkış Yap");
+        };
+
         window.logout = () => {
             currentUser = null;
             currentCustomerId = null;
@@ -1162,16 +1221,8 @@
 
         window.toggleBalance = () => {
             isBalanceVisible = !isBalanceVisible;
-            const iconEye = document.getElementById('icon-eye');
-            const iconEyeOff = document.getElementById('icon-eye-off');
-            
-            if(isBalanceVisible) {
-                iconEye.classList.remove('hidden');
-                iconEyeOff.classList.add('hidden');
-            } else {
-                iconEye.classList.add('hidden');
-                iconEyeOff.classList.remove('hidden');
-            }
+            localStorage.setItem('veresiye_balance_visible', isBalanceVisible ? 'true' : 'false');
+            syncBalanceEyeIcons();
             renderDashboard();
         };
 
@@ -1199,6 +1250,7 @@
             if(!currentUser || !appData.users[currentUser]) return;
             const total = getTotalBalance();
             
+            syncBalanceEyeIcons();
             const balanceEl = document.getElementById('total-balance');
             balanceEl.textContent = isBalanceVisible ? currencyFmt.format(total) : '₺ *****';
             
@@ -1393,7 +1445,7 @@
             }, 200);
         };
 
-        function showConfirm(title, text, onConfirm) {
+        function showConfirm(title, text, onConfirm, yesLabel = "Sil") {
             document.getElementById('confirm-title').textContent = title;
             document.getElementById('confirm-text').textContent = text;
             
@@ -1402,6 +1454,7 @@
             
             const newYes = yesBtn.cloneNode(true);
             const newCancel = cancelBtn.cloneNode(true);
+            newYes.textContent = yesLabel;
             yesBtn.parentNode.replaceChild(newYes, yesBtn);
             cancelBtn.parentNode.replaceChild(newCancel, cancelBtn);
             
@@ -1858,7 +1911,6 @@
                 closeModal('add-customer-modal');
                 showToast('Müşteri eklendi', 'success');
                 
-                // Masaüstünde yeni eklenen müşteriyi doğrudan sağ panelde aç
                 if (window.innerWidth >= 1024) {
                     showCustomerDetail(newId);
                 } else {
