@@ -89,7 +89,7 @@
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-app.js";
         import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-analytics.js";
-        import { getDatabase, ref, set, get, remove, onValue } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-database.js";
+        import { getDatabase, ref, set, get, update, remove, onValue } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-database.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyC-kFC4TCaxY7aU0tBZF-rvPYVYTI8jcIU",
@@ -110,6 +110,7 @@
         window.firebaseRef = ref;
         window.firebaseSet = set;
         window.firebaseGet = get;
+        window.firebaseUpdate = update;
         window.firebaseRemove = remove;
         window.firebaseOnValue = onValue;
 
@@ -142,7 +143,6 @@
             width: 100%;
             min-height: 100%;
             overflow-x: hidden;
-            position: relative;
             background-color: #f8fafc;
             color: #0f172a;
             transition: background-color 0.3s, color 0.3s;
@@ -215,7 +215,7 @@
 </head>
 <body class="pb-10 lg:pb-6">
 
-    <div id="toast-container" class="fixed bottom-6 left-1/2 transform -translate-x-1/2 flex flex-col gap-3 w-full max-w-sm px-4 z-[9999]"></div>
+    <div id="toast-container" class="fixed bottom-6 left-1/2 transform -translate-x-1/2 flex flex-col gap-3 w-full max-w-sm px-4 z-[9999] pointer-events-none"></div>
 
     <!-- GİRİŞ / KAYIT SEÇİM EKRANI -->
     <div id="auth-choice-view" class="flex-1 flex items-center justify-center p-4 sm:p-6 lg:p-10 min-h-screen">
@@ -238,11 +238,11 @@
                     </div>
                     <div class="flex items-center gap-2.5">
                         <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
-                        <span>Tek tıkla Excel ve PDF hesap ekstresi dışa aktarımı</span>
+                        <span>Hazır ürün/hizmet şablonları ile hızlı satış girişi</span>
                     </div>
                     <div class="flex items-center gap-2.5">
                         <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
-                        <span>6 haneli PIN korumalı kişisel hesap yönetimi</span>
+                        <span>Tek tıkla Excel ve PDF hesap ekstresi dışa aktarımı</span>
                     </div>
                 </div>
             </div>
@@ -287,7 +287,7 @@
                     <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">Şifre (6 Haneli Rakam)</label>
                     <input type="password" id="login-password" inputmode="numeric" pattern="[0-9]*" maxlength="6" oninput="enforceNumericPin(this)" autocomplete="current-password" required class="input-style w-full px-5 py-3.5 rounded-xl text-center text-lg tracking-[0.5em] font-mono">
                 </div>
-                <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-4 rounded-xl transition-all shadow-lg mt-2">
+                <button type="submit" id="login-submit-btn" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-4 rounded-xl transition-all shadow-lg mt-2">
                     Giriş Yap
                 </button>
             </form>
@@ -312,7 +312,7 @@
                     <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">6 Haneli Rakam Şifre</label>
                     <input type="password" id="reg-password" inputmode="numeric" pattern="[0-9]*" maxlength="6" oninput="enforceNumericPin(this)" autocomplete="new-password" required class="input-style w-full px-5 py-3.5 rounded-xl text-center text-lg tracking-[0.5em] font-mono">
                 </div>
-                <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-4 rounded-xl transition-all shadow-lg mt-2">
+                <button type="submit" id="reg-submit-btn" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-4 rounded-xl transition-all shadow-lg mt-2">
                     Kayıt Ol ve Giriş Yap
                 </button>
             </form>
@@ -351,7 +351,7 @@
                         <span>Yeni Müşteri</span>
                     </button>
 
-                    <button onclick="openModal('settings-modal')" class="p-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-white/10 text-slate-600 dark:text-slate-300 transition-colors flex items-center gap-1.5" title="Ayarlar">
+                    <button onclick="openSettingsModal()" class="p-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-white/10 text-slate-600 dark:text-slate-300 transition-colors flex items-center gap-1.5" title="Ayarlar">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
                         <span class="hidden xl:inline text-xs font-semibold">Ayarlar</span>
                     </button>
@@ -564,6 +564,30 @@
                     </label>
                 </div>
 
+                <!-- HAZIR ÜRÜN / HİZMET ŞABLONLARI -->
+                <div class="pb-5 border-b border-slate-200 dark:border-white/10">
+                    <div class="flex items-center justify-between mb-1">
+                        <h4 class="font-bold text-slate-800 dark:text-white">Hazır Ürün / Hizmet Şablonları</h4>
+                        <span id="template-count-badge" class="text-xs font-semibold bg-indigo-100 dark:bg-indigo-500/20 text-indigo-600 dark:text-indigo-300 px-2 py-0.5 rounded-full">0</span>
+                    </div>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mb-3">Sık sattığınız ürünleri kaydedin, satış eklerken tek dokunuşla seçin.</p>
+                    
+                    <form id="add-template-form" class="space-y-2.5 mb-3" onsubmit="handleSaveTemplate(event)">
+                        <input type="hidden" id="template-edit-id" value="">
+                        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+                            <input type="text" id="template-name-input" required placeholder="Ürün / Hizmet Adı" class="input-style sm:col-span-7 px-3.5 py-2.5 rounded-xl text-sm">
+                            <input type="number" id="template-price-input" required min="0.01" step="0.01" placeholder="Birim Fiyat (₺)" class="input-style sm:col-span-5 px-3.5 py-2.5 rounded-xl text-sm text-center">
+                        </div>
+                        <div class="flex gap-2">
+                            <button type="submit" id="template-submit-btn" class="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white font-medium py-2.5 rounded-xl text-sm transition-all">Şablon Ekle</button>
+                            <button type="button" id="template-cancel-edit-btn" onclick="resetTemplateForm()" class="hidden px-4 bg-slate-200 dark:bg-white/10 hover:bg-slate-300 text-slate-700 dark:text-slate-200 font-medium py-2.5 rounded-xl text-sm transition-all">Vazgeç</button>
+                        </div>
+                    </form>
+
+                    <div id="template-list" class="space-y-2 max-h-48 overflow-y-auto pr-0.5"></div>
+                    <p id="template-empty-text" class="text-xs text-slate-400 text-center py-3 bg-slate-50 dark:bg-white/5 rounded-xl">Henüz kayıtlı ürün/hizmet şablonu yok.</p>
+                </div>
+
                 <div>
                     <h4 class="font-bold text-slate-800 dark:text-white mb-1">Kullanıcı Adı Değiştir</h4>
                     <p class="text-xs text-slate-500 dark:text-slate-400 mb-3">Ayda sadece 1 defa değiştirilebilir.</p>
@@ -699,6 +723,17 @@
                 <input type="hidden" id="tx-edit-id" value="">
 
                 <div id="sale-fields" class="space-y-4">
+                    <!-- Hazır Ürün / Hizmet Şablonu Seçici -->
+                    <div id="tx-template-picker-wrapper" class="hidden">
+                        <div class="flex items-center justify-between mb-1">
+                            <label class="block text-xs font-semibold text-indigo-600 dark:text-indigo-400 uppercase tracking-wider">Hazır Ürün / Hizmet Şablonu</label>
+                            <button type="button" onclick="closeModal('transaction-modal'); setTimeout(() => openSettingsModal(), 250);" class="text-[11px] font-medium text-slate-400 hover:text-indigo-600 transition-colors">Şablonları Yönet</button>
+                        </div>
+                        <select id="tx-template-select" onchange="applySelectedTemplate(this.value)" class="input-style w-full px-3.5 py-2.5 rounded-xl text-sm font-medium">
+                            <option value="">-- Şablondan Seçin veya Elle Girin --</option>
+                        </select>
+                    </div>
+
                     <div>
                         <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Malın Cinsi <span class="text-rose-500">*</span></label>
                         <input type="text" id="tx-item" class="input-style w-full px-4 py-2.5 rounded-xl">
@@ -767,6 +802,7 @@
         let currentUser = null;
         let currentCustomerId = null;
         let currentCustomerFilter = 'all';
+        let activeUserUnsubscribe = null;
         
         let isBalanceVisible = localStorage.getItem('veresiye_balance_visible') !== 'false';
         let justLoggedIn = false;
@@ -777,6 +813,102 @@
 
         function formatPlainTL(amount) {
             return `${numberFmt.format(Number(amount) || 0)} TL`;
+        }
+
+        // Çakışmasız benzersiz ID üretici
+        function generateUniqueId(prefix = 'id') {
+            const rand = Math.random().toString(36).substring(2, 8);
+            return `${prefix}_${Date.now()}_${rand}`;
+        }
+
+        // SHA-256 PIN Özetleme (Güvenli Şifre Saklama)
+        async function hashPin(pin) {
+            const encoder = new TextEncoder();
+            const data = encoder.encode(`veresiye_pin_v1:${pin}`);
+            if (window.crypto && window.crypto.subtle) {
+                const hashBuffer = await window.crypto.subtle.digest('SHA-256', data);
+                const hashArray = Array.from(new Uint8Array(hashBuffer));
+                return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+            }
+            // Fallback (HTTPS dışı yerel dosya testleri için)
+            let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+            const str = `veresiye_pin_v1:${pin}`;
+            for (let i = 0; i < str.length; i++) {
+                const ch = str.charCodeAt(i);
+                h1 = Math.imul(h1 ^ ch, 2654435761);
+                h2 = Math.imul(h2 ^ ch, 1597334677);
+            }
+            h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+            h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+            return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(16);
+        }
+
+        async function verifyUserPin(userRecord, rawPin) {
+            if (!userRecord) return false;
+            if (userRecord.pinHash) {
+                const computed = await hashPin(rawPin);
+                return userRecord.pinHash === computed;
+            }
+            // Eski düz metin PIN uyumluluğu
+            if (userRecord.pin && String(userRecord.pin) === String(rawPin)) {
+                return true;
+            }
+            return false;
+        }
+
+        // Eski dizi (array) veya nesne (map) yapısındaki koleksiyonları normalize etme
+        function normalizeMapCollection(rawCollection, idPrefix = 'item') {
+            if (!rawCollection) return {};
+            if (Array.isArray(rawCollection)) {
+                const mapObj = {};
+                rawCollection.forEach((item, idx) => {
+                    if (!item) return;
+                    const key = item.id ? String(item.id) : `${idPrefix}_legacy_${idx}`;
+                    mapObj[key] = { ...item, id: key };
+                });
+                return mapObj;
+            }
+            if (typeof rawCollection === 'object') {
+                const mapObj = {};
+                Object.keys(rawCollection).forEach(key => {
+                    const item = rawCollection[key];
+                    if (item && typeof item === 'object') {
+                        mapObj[key] = { ...item, id: item.id ? String(item.id) : key };
+                    }
+                });
+                return mapObj;
+            }
+            return {};
+        }
+
+        function normalizeUserRecord(rawUser) {
+            if (!rawUser || typeof rawUser !== 'object') return null;
+            return {
+                pinHash: rawUser.pinHash || null,
+                pin: rawUser.pin || null,
+                lastUsernameChange: rawUser.lastUsernameChange || null,
+                customersMap: normalizeMapCollection(rawUser.customers, 'cust'),
+                transactionsMap: normalizeMapCollection(rawUser.transactions, 'tx'),
+                templatesMap: normalizeMapCollection(rawUser.templates, 'tpl')
+            };
+        }
+
+        function getCustomersArray(username = currentUser) {
+            const u = appData.users[username];
+            if (!u || !u.customersMap) return [];
+            return Object.values(u.customersMap);
+        }
+
+        function getTransactionsArray(username = currentUser) {
+            const u = appData.users[username];
+            if (!u || !u.transactionsMap) return [];
+            return Object.values(u.transactionsMap);
+        }
+
+        function getTemplatesArray(username = currentUser) {
+            const u = appData.users[username];
+            if (!u || !u.templatesMap) return [];
+            return Object.values(u.templatesMap).sort((a, b) => a.name.localeCompare(b.name, 'tr'));
         }
 
         window.enforceNumericPin = (inputEl) => {
@@ -839,6 +971,25 @@
             }
         }
 
+        function persistLocalCache() {
+            try {
+                const serializableUsers = {};
+                Object.keys(appData.users).forEach(uname => {
+                    const u = appData.users[uname];
+                    if (!u) return;
+                    serializableUsers[uname] = {
+                        pinHash: u.pinHash || null,
+                        pin: u.pin || null,
+                        lastUsernameChange: u.lastUsernameChange || null,
+                        customers: u.customersMap || {},
+                        transactions: u.transactionsMap || {},
+                        templates: u.templatesMap || {}
+                    };
+                });
+                localStorage.setItem('veresiye_shared_pool', JSON.stringify({ users: serializableUsers }));
+            } catch (e) {}
+        }
+
         window.onload = async () => {
             const savedTheme = localStorage.getItem('veresiye_theme') || 'light';
             if(savedTheme === 'dark') {
@@ -862,27 +1013,19 @@
             try {
                 const localData = JSON.parse(localStorage.getItem('veresiye_shared_pool'));
                 if (localData && localData.users) {
-                    appData = localData;
+                    Object.keys(localData.users).forEach(uname => {
+                        appData.users[uname] = normalizeUserRecord(localData.users[uname]);
+                    });
                 }
             } catch (e) {}
-
-            if (window.firebaseDb) {
-                initRealtimeSync();
-            } else {
-                window.addEventListener('firebase-ready', () => {
-                    initRealtimeSync();
-                });
-            }
         };
 
-        // Ekran boyutu değiştiğinde (tablet döndürme veya PC pencere boyutlandırma) panelleri otomatik hizala
         window.addEventListener('resize', () => {
             if (currentUser && !document.getElementById('dashboard-view').classList.contains('hidden')) {
                 syncWorkspacePanes();
             }
         });
 
-        // Masaüstünde ESC tuşu ile açık modalı kapatma
         window.addEventListener('keydown', (e) => {
             if (e.key === 'Escape') {
                 ['settings-modal', 'delete-account-modal', 'add-customer-modal', 'edit-customer-modal', 'transaction-modal', 'confirm-modal'].forEach(id => {
@@ -894,21 +1037,32 @@
             }
         });
 
-        function initRealtimeSync() {
+        // Yalnızca oturum açan kullanıcının kendi düğümünü canlı dinle
+        function subscribeToActiveUser(username) {
+            if (typeof activeUserUnsubscribe === 'function') {
+                activeUserUnsubscribe();
+                activeUserUnsubscribe = null;
+            }
+            if (!username || !window.firebaseDb || !window.firebaseRef || !window.firebaseOnValue) return;
+
             try {
-                const dbRef = window.firebaseRef(window.firebaseDb, 'veresiye_pool/users');
-                window.firebaseOnValue(dbRef, (snapshot) => {
+                const userRef = window.firebaseRef(window.firebaseDb, `veresiye_pool/users/${username}`);
+                activeUserUnsubscribe = window.firebaseOnValue(userRef, (snapshot) => {
                     if (snapshot.exists()) {
-                        const remoteUsers = snapshot.val();
-                        if (remoteUsers && typeof remoteUsers === 'object') {
-                            appData.users = remoteUsers;
-                            localStorage.setItem('veresiye_shared_pool', JSON.stringify(appData));
-                            
-                            if (currentUser && !document.getElementById('dashboard-view').classList.contains('hidden')) {
+                        const remoteUser = normalizeUserRecord(snapshot.val());
+                        if (remoteUser) {
+                            appData.users[username] = remoteUser;
+                            persistLocalCache();
+
+                            if (currentUser === username && !document.getElementById('dashboard-view').classList.contains('hidden')) {
                                 renderDashboard();
+                                renderTemplatesList();
                                 if (currentCustomerId) {
-                                    const stillExists = (appData.users[currentUser]?.customers || []).some(c => c.id === currentCustomerId);
-                                    if (stillExists) {
+                                    const customer = appData.users[username]?.customersMap?.[currentCustomerId];
+                                    if (customer) {
+                                        document.getElementById('detail-customer-name').textContent = customer.name;
+                                        document.getElementById('detail-customer-avatar').textContent = customer.name.charAt(0).toUpperCase();
+                                        document.getElementById('detail-customer-phone').textContent = customer.phone ? `Tel: ${customer.phone}` : 'Telefon Belirtilmemiş';
                                         renderCustomerDetail();
                                     } else {
                                         currentCustomerId = null;
@@ -917,12 +1071,10 @@
                                 }
                             }
                         }
-                    } else if (appData.users && Object.keys(appData.users).length > 0) {
-                        window.firebaseSet(dbRef, appData.users);
                     }
                 });
             } catch (err) {
-                console.error("Realtime sync hatası:", err);
+                console.error("Kullanıcı canlı senkronizasyon hatası:", err);
             }
         }
 
@@ -936,13 +1088,36 @@
             }
         });
 
-        async function saveUserNode(username = currentUser) {
-            if (!username || !appData.users[username]) return;
-            localStorage.setItem('veresiye_shared_pool', JSON.stringify(appData));
-            if (window.firebaseDb && window.firebaseRef && window.firebaseSet) {
+        // Granular (yol bazlı) güncelleme: iki cihazdan aynı anda yapılan işlemler birbirini ezmez
+        async function applyUserUpdates(updatesMap, username = currentUser) {
+            if (!username) return;
+            persistLocalCache();
+            if (window.firebaseDb && window.firebaseRef && window.firebaseUpdate) {
                 try {
                     const userRef = window.firebaseRef(window.firebaseDb, `veresiye_pool/users/${username}`);
-                    await window.firebaseSet(userRef, appData.users[username]);
+                    await window.firebaseUpdate(userRef, updatesMap);
+                } catch (err) {
+                    console.error("Firebase kısmi güncelleme hatası:", err);
+                }
+            }
+        }
+
+        async function saveFullUserNode(username = currentUser) {
+            if (!username || !appData.users[username]) return;
+            persistLocalCache();
+            if (window.firebaseDb && window.firebaseRef && window.firebaseSet) {
+                try {
+                    const u = appData.users[username];
+                    const payload = {
+                        pinHash: u.pinHash || null,
+                        pin: null,
+                        lastUsernameChange: u.lastUsernameChange || null,
+                        customers: u.customersMap || {},
+                        transactions: u.transactionsMap || {},
+                        templates: u.templatesMap || {}
+                    };
+                    const userRef = window.firebaseRef(window.firebaseDb, `veresiye_pool/users/${username}`);
+                    await window.firebaseSet(userRef, payload);
                 } catch (err) {
                     console.error("Firebase kullanıcı kayıt hatası:", err);
                 }
@@ -951,7 +1126,7 @@
 
         async function deleteUserNode(username) {
             if (!username) return;
-            localStorage.setItem('veresiye_shared_pool', JSON.stringify(appData));
+            persistLocalCache();
             if (window.firebaseDb && window.firebaseRef && window.firebaseRemove) {
                 try {
                     const userRef = window.firebaseRef(window.firebaseDb, `veresiye_pool/users/${username}`);
@@ -968,7 +1143,6 @@
             window.scrollTo(0, 0);
         }
 
-        // Telefon, Tablet ve Masaüstü için Sol/Sağ Panel Görünürlük Yönetimi
         function syncWorkspacePanes() {
             const isDesktop = window.innerWidth >= 1024;
             const leftPane = document.getElementById('left-pane');
@@ -1067,7 +1241,7 @@
 
         window.showCustomerDetail = (id) => {
             currentCustomerId = id;
-            const customer = appData.users[currentUser]?.customers?.find(c => c.id === id);
+            const customer = appData.users[currentUser]?.customersMap?.[id];
             if (!customer) return;
             
             document.getElementById('detail-customer-name').textContent = customer.name;
@@ -1087,10 +1261,25 @@
             return str && !/[.#$\[\]\/]/.test(str);
         }
 
+        async function fetchSingleUserFromFirebase(uname) {
+            if (!window.firebaseDb || !window.firebaseRef || !window.firebaseGet) return null;
+            try {
+                const userRef = window.firebaseRef(window.firebaseDb, `veresiye_pool/users/${uname}`);
+                const snapshot = await window.firebaseGet(userRef);
+                if (snapshot.exists()) {
+                    return normalizeUserRecord(snapshot.val());
+                }
+            } catch (err) {
+                console.error("Kullanıcı sorgulama hatası:", err);
+            }
+            return null;
+        }
+
         window.handleRegister = async (e) => {
             e.preventDefault();
             const uname = document.getElementById('reg-username').value.trim();
             const pin = document.getElementById('reg-password').value;
+            const btn = document.getElementById('reg-submit-btn');
 
             if(!uname || !/^\d{6}$/.test(pin)) {
                 return showToast("Kullanıcı adı girin ve şifre 6 haneli rakam olmalıdır.", "error");
@@ -1100,52 +1289,92 @@
                 return showToast("Kullanıcı adında nokta (.) veya özel karakter kullanmayın.", "error");
             }
 
-            if(!appData.users) appData.users = {};
+            btn.disabled = true;
+            try {
+                const remoteExisting = await fetchSingleUserFromFirebase(uname);
+                if (remoteExisting || appData.users[uname]) {
+                    return showToast("Bu kullanıcı adı zaten alınmış! Giriş yapmayı deneyin.", "error");
+                }
 
-            if(appData.users[uname]) {
-                return showToast("Bu kullanıcı adı zaten alınmış! Giriş yapmayı deneyin.", "error");
+                const hashedPin = await hashPin(pin);
+                appData.users[uname] = {
+                    pinHash: hashedPin,
+                    pin: null,
+                    lastUsernameChange: null,
+                    customersMap: {},
+                    transactionsMap: {},
+                    templatesMap: {}
+                };
+                await saveFullUserNode(uname);
+
+                localStorage.setItem('veresiye_last_user', uname);
+                currentUser = uname;
+                subscribeToActiveUser(uname);
+                
+                document.getElementById('register-form').reset();
+                document.getElementById('login-username').value = uname;
+                
+                justLoggedIn = true;
+                showDashboard();
+                showToast("Kayıt başarılı, hoş geldiniz!", "success");
+            } finally {
+                btn.disabled = false;
             }
-
-            appData.users[uname] = {
-                pin: pin,
-                lastUsernameChange: null,
-                customers: [],
-                transactions: []
-            };
-            await saveUserNode(uname);
-
-            localStorage.setItem('veresiye_last_user', uname);
-            currentUser = uname;
-            
-            document.getElementById('register-form').reset();
-            document.getElementById('login-username').value = uname;
-            
-            justLoggedIn = true;
-            showDashboard();
-            showToast("Kayıt başarılı, hoş geldiniz!", "success");
         };
 
-        window.handleLogin = (e) => {
+        window.handleLogin = async (e) => {
             e.preventDefault();
             const uname = document.getElementById('login-username').value.trim();
             const pin = document.getElementById('login-password').value;
+            const btn = document.getElementById('login-submit-btn');
 
-            if(!appData.users || !appData.users[uname]) {
-                return showToast("Hesap bulunamadı! Önce kayıt olmalısınız.", "error");
+            if (!uname || !/^\d{6}$/.test(pin)) {
+                return showToast("Kullanıcı adı ve 6 haneli şifrenizi girin.", "error");
             }
 
-            if(appData.users[uname].pin !== pin) {
-                return showToast("Hatalı şifre!", "error");
+            if(!isValidFirebaseKey(uname)) {
+                return showToast("Geçersiz kullanıcı adı.", "error");
             }
 
-            localStorage.setItem('veresiye_last_user', uname);
-            currentUser = uname;
-            
-            document.getElementById('login-form').reset();
-            document.getElementById('login-username').value = uname;
+            btn.disabled = true;
+            try {
+                let userRecord = await fetchSingleUserFromFirebase(uname);
+                if (userRecord) {
+                    appData.users[uname] = userRecord;
+                } else {
+                    userRecord = appData.users[uname] || null;
+                }
 
-            justLoggedIn = true;
-            showDashboard();
+                if (!userRecord) {
+                    return showToast("Hesap bulunamadı! Önce kayıt olmalısınız.", "error");
+                }
+
+                const isMatch = await verifyUserPin(userRecord, pin);
+                if (!isMatch) {
+                    return showToast("Hatalı şifre!", "error");
+                }
+
+                // Eski düz metin PIN veya eski dizi yapısını otomatik güncelle
+                if (!userRecord.pinHash || userRecord.pin) {
+                    userRecord.pinHash = await hashPin(pin);
+                    userRecord.pin = null;
+                    await saveFullUserNode(uname);
+                } else {
+                    persistLocalCache();
+                }
+
+                localStorage.setItem('veresiye_last_user', uname);
+                currentUser = uname;
+                subscribeToActiveUser(uname);
+                
+                document.getElementById('login-form').reset();
+                document.getElementById('login-username').value = uname;
+
+                justLoggedIn = true;
+                showDashboard();
+            } finally {
+                btn.disabled = false;
+            }
         };
 
         window.confirmLogout = () => {
@@ -1155,6 +1384,10 @@
         };
 
         window.logout = () => {
+            if (typeof activeUserUnsubscribe === 'function') {
+                activeUserUnsubscribe();
+                activeUserUnsubscribe = null;
+            }
             currentUser = null;
             currentCustomerId = null;
             switchView('auth-choice-view');
@@ -1186,10 +1419,17 @@
 
         window.confirmAccountDeletion = async () => {
             const pwd = document.getElementById('del-account-password').value;
-            if (pwd !== appData.users[currentUser].pin) {
+            const userRecord = appData.users[currentUser];
+            const isValid = await verifyUserPin(userRecord, pwd);
+            if (!isValid) {
                 return showToast("Hatalı şifre! Hesap silinemedi.", "error");
             }
             
+            if (typeof activeUserUnsubscribe === 'function') {
+                activeUserUnsubscribe();
+                activeUserUnsubscribe = null;
+            }
+
             const deletedUser = currentUser;
             delete appData.users[deletedUser];
             
@@ -1207,16 +1447,156 @@
             showToast("Hesabınız kalıcı olarak silindi.", "success");
         };
 
+        // --- HAZIR ÜRÜN / HİZMET ŞABLONLARI YÖNETİMİ ---
+        window.openSettingsModal = () => {
+            resetTemplateForm();
+            renderTemplatesList();
+            openModal('settings-modal');
+        };
+
+        window.resetTemplateForm = () => {
+            document.getElementById('template-edit-id').value = '';
+            document.getElementById('template-name-input').value = '';
+            document.getElementById('template-price-input').value = '';
+            document.getElementById('template-submit-btn').textContent = 'Şablon Ekle';
+            document.getElementById('template-cancel-edit-btn').classList.add('hidden');
+        };
+
+        window.handleSaveTemplate = async (e) => {
+            e.preventDefault();
+            if (!currentUser || !appData.users[currentUser]) return;
+
+            const name = document.getElementById('template-name-input').value.trim();
+            const price = parseFloat(document.getElementById('template-price-input').value);
+            const editId = document.getElementById('template-edit-id').value;
+
+            if (!name || !(price > 0)) {
+                return showToast("Ürün adı ve geçerli bir birim fiyat girin.", "error");
+            }
+
+            if (!appData.users[currentUser].templatesMap) {
+                appData.users[currentUser].templatesMap = {};
+            }
+
+            const tplId = editId || generateUniqueId('tpl');
+            const tplObj = {
+                id: tplId,
+                name: name,
+                price: Number(price.toFixed(2))
+            };
+
+            appData.users[currentUser].templatesMap[tplId] = tplObj;
+            await applyUserUpdates({ [`templates/${tplId}`]: tplObj });
+
+            resetTemplateForm();
+            renderTemplatesList();
+            showToast(editId ? "Ürün şablonu güncellendi." : "Ürün şablonu eklendi.", "success");
+        };
+
+        window.editTemplate = (tplId) => {
+            const tpl = appData.users[currentUser]?.templatesMap?.[tplId];
+            if (!tpl) return;
+            document.getElementById('template-edit-id').value = tpl.id;
+            document.getElementById('template-name-input').value = tpl.name;
+            document.getElementById('template-price-input').value = tpl.price;
+            document.getElementById('template-submit-btn').textContent = 'Güncelle';
+            document.getElementById('template-cancel-edit-btn').classList.remove('hidden');
+        };
+
+        window.deleteTemplate = async (tplId) => {
+            if (!currentUser || !appData.users[currentUser]?.templatesMap?.[tplId]) return;
+            delete appData.users[currentUser].templatesMap[tplId];
+            await applyUserUpdates({ [`templates/${tplId}`]: null });
+
+            if (document.getElementById('template-edit-id').value === tplId) {
+                resetTemplateForm();
+            }
+            renderTemplatesList();
+            showToast("Ürün şablonu silindi.", "success");
+        };
+
+        function renderTemplatesList() {
+            if (!currentUser || !appData.users[currentUser]) return;
+            const templates = getTemplatesArray();
+            const listEl = document.getElementById('template-list');
+            const emptyEl = document.getElementById('template-empty-text');
+            const badgeEl = document.getElementById('template-count-badge');
+
+            if (badgeEl) badgeEl.textContent = templates.length;
+            if (!listEl || !emptyEl) return;
+
+            listEl.innerHTML = '';
+            if (templates.length === 0) {
+                emptyEl.classList.remove('hidden');
+            } else {
+                emptyEl.classList.add('hidden');
+                templates.forEach(tpl => {
+                    listEl.innerHTML += `
+                        <div class="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200/80 dark:border-white/10">
+                            <div class="min-w-0">
+                                <p class="text-sm font-semibold text-slate-800 dark:text-white truncate">${tpl.name}</p>
+                                <p class="text-xs font-medium text-indigo-600 dark:text-indigo-400">${currencyFmt.format(tpl.price)}</p>
+                            </div>
+                            <div class="flex items-center gap-1.5 shrink-0">
+                                <button type="button" onclick="editTemplate('${tpl.id}')" class="p-1.5 rounded-lg bg-white dark:bg-white/10 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-50 transition-colors" title="Şablonu Düzenle">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
+                                </button>
+                                <button type="button" onclick="deleteTemplate('${tpl.id}')" class="p-1.5 rounded-lg bg-white dark:bg-white/10 text-rose-500 hover:bg-rose-50 transition-colors" title="Şablonu Sil">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                                </button>
+                            </div>
+                        </div>`;
+                });
+            }
+        }
+
+        function populateTransactionTemplateSelect() {
+            const wrapper = document.getElementById('tx-template-picker-wrapper');
+            const select = document.getElementById('tx-template-select');
+            if (!wrapper || !select) return;
+
+            const templates = getTemplatesArray();
+            if (templates.length === 0) {
+                wrapper.classList.add('hidden');
+                select.innerHTML = '<option value="">-- Şablondan Seçin veya Elle Girin --</option>';
+                return;
+            }
+
+            wrapper.classList.remove('hidden');
+            select.innerHTML = '<option value="">-- Şablondan Seçin veya Elle Girin --</option>';
+            templates.forEach(tpl => {
+                const opt = document.createElement('option');
+                opt.value = tpl.id;
+                opt.textContent = `${tpl.name} (${currencyFmt.format(tpl.price)})`;
+                select.appendChild(opt);
+            });
+        }
+
+        window.applySelectedTemplate = (tplId) => {
+            if (!tplId) return;
+            const tpl = appData.users[currentUser]?.templatesMap?.[tplId];
+            if (!tpl) return;
+
+            document.getElementById('tx-item').value = tpl.name;
+            document.getElementById('tx-price').value = tpl.price;
+
+            const qtyInput = document.getElementById('tx-qty');
+            if (!qtyInput.value || parseFloat(qtyInput.value) <= 0) {
+                qtyInput.value = 1;
+            }
+            calcTotal();
+        };
+
         // --- HESAPLAMA VE BAKİYE GÖSTERİMİ ---
         function getCustomerBalance(customerId) {
             if(!appData.users[currentUser]) return 0;
-            const txs = (appData.users[currentUser].transactions || []).filter(t => t.customerId === customerId);
-            return txs.reduce((sum, tx) => sum + (tx.type === 'sale' ? tx.amount : -tx.amount), 0);
+            const txs = getTransactionsArray().filter(t => String(t.customerId) === String(customerId));
+            return txs.reduce((sum, tx) => sum + (tx.type === 'sale' ? Number(tx.amount) : -Number(tx.amount)), 0);
         }
 
         function getTotalBalance() {
             if(!appData.users[currentUser]) return 0;
-            return (appData.users[currentUser].customers || []).reduce((sum, c) => sum + getCustomerBalance(c.id), 0);
+            return getCustomersArray().reduce((sum, c) => sum + getCustomerBalance(c.id), 0);
         }
 
         window.toggleBalance = () => {
@@ -1255,7 +1635,7 @@
             balanceEl.textContent = isBalanceVisible ? currencyFmt.format(total) : '₺ *****';
             
             const query = (document.getElementById('customer-search-input')?.value || '').toLowerCase().trim();
-            let customers = [...(appData.users[currentUser].customers || [])];
+            let customers = getCustomersArray();
             
             if (query) {
                 customers = customers.filter(c => 
@@ -1282,7 +1662,7 @@
                 empty.classList.add('hidden');
                 customers.forEach(c => {
                     const bal = getCustomerBalance(c.id);
-                    const isSelected = currentCustomerId === c.id;
+                    const isSelected = String(currentCustomerId) === String(c.id);
                     const color = bal > 0 ? 'text-rose-500 dark:text-rose-400' : (bal < 0 ? 'text-emerald-500 dark:text-emerald-400' : 'text-slate-500');
                     const phoneDisplay = c.phone ? `<span class="block text-[11px] text-slate-400 mt-0.5 truncate">${c.phone}</span>` : '';
                     const activeClasses = isSelected
@@ -1321,9 +1701,9 @@
             balEl.textContent = currencyFmt.format(bal);
             balEl.className = `text-3xl sm:text-4xl font-bold tracking-tight ${bal > 0 ? 'text-rose-600 dark:text-rose-400' : (bal < 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-800 dark:text-white')}`;
             
-            const txs = (appData.users[currentUser].transactions || [])
-                .filter(t => t.customerId === currentCustomerId)
-                .sort((a,b) => new Date(b.date) - new Date(a.date) || b.id - a.id);
+            const txs = getTransactionsArray()
+                .filter(t => String(t.customerId) === String(currentCustomerId))
+                .sort((a,b) => new Date(b.date) - new Date(a.date) || String(b.id).localeCompare(String(a.id)));
                 
             document.getElementById('tx-count-badge').textContent = txs.length;
 
@@ -1351,6 +1731,7 @@
                     const bg = isSale ? 'bg-rose-50 dark:bg-rose-500/10 border-rose-100 dark:border-rose-500/20' : 'bg-emerald-50 dark:bg-emerald-500/10 border-emerald-100 dark:border-emerald-500/20';
                     const color = isSale ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-600 dark:text-emerald-400';
                     const formattedDate = dateFmt.format(new Date(tx.date));
+                    const safeTxId = String(tx.id).replace(/'/g, "\\'");
                     
                     // Mobil Kart Görünümü
                     let details = isSale 
@@ -1365,10 +1746,10 @@
                             </div>
                             <div class="flex items-center gap-2 shrink-0">
                                 <span class="text-base font-bold ${color}">${isSale ? '+' : '-'}${currencyFmt.format(tx.amount)}</span>
-                                <button onclick="openEditTransactionModal(${tx.id})" class="p-2 rounded-xl bg-white/50 dark:bg-white/10 text-indigo-500 hover:bg-indigo-100 transition-colors" title="Düzenle">
+                                <button onclick="openEditTransactionModal('${safeTxId}')" class="p-2 rounded-xl bg-white/50 dark:bg-white/10 text-indigo-500 hover:bg-indigo-100 transition-colors" title="Düzenle">
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
                                 </button>
-                                <button onclick="confirmDeleteTransaction(${tx.id})" class="p-2 rounded-xl bg-white/50 dark:bg-white/10 text-rose-500 hover:bg-rose-100 transition-colors" title="İşlemi Sil">
+                                <button onclick="confirmDeleteTransaction('${safeTxId}')" class="p-2 rounded-xl bg-white/50 dark:bg-white/10 text-rose-500 hover:bg-rose-100 transition-colors" title="İşlemi Sil">
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
                                 </button>
                             </div>
@@ -1401,10 +1782,10 @@
                             </td>
                             <td class="py-3.5 px-4 text-right whitespace-nowrap">
                                 <div class="inline-flex items-center gap-1.5">
-                                    <button onclick="openEditTransactionModal(${tx.id})" class="p-1.5 rounded-lg bg-slate-100 dark:bg-white/10 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-100 transition-colors" title="Düzenle">
+                                    <button onclick="openEditTransactionModal('${safeTxId}')" class="p-1.5 rounded-lg bg-slate-100 dark:bg-white/10 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-100 transition-colors" title="Düzenle">
                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
                                     </button>
-                                    <button onclick="confirmDeleteTransaction(${tx.id})" class="p-1.5 rounded-lg bg-slate-100 dark:bg-white/10 text-rose-500 hover:bg-rose-100 transition-colors" title="Sil">
+                                    <button onclick="confirmDeleteTransaction('${safeTxId}')" class="p-1.5 rounded-lg bg-slate-100 dark:bg-white/10 text-rose-500 hover:bg-rose-100 transition-colors" title="Sil">
                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
                                     </button>
                                 </div>
@@ -1469,15 +1850,23 @@
 
         window.confirmDeleteCustomer = (custId, custName) => {
             showConfirm("Müşteriyi Sil", `"${custName}" adlı müşteriyi ve tüm geçmişini silmek istiyor musunuz?`, async () => {
-                appData.users[currentUser].customers = appData.users[currentUser].customers.filter(c => c.id !== custId);
-                appData.users[currentUser].transactions = appData.users[currentUser].transactions.filter(t => t.customerId !== custId);
+                const updates = { [`customers/${custId}`]: null };
+                delete appData.users[currentUser].customersMap[custId];
+
+                const allTxs = getTransactionsArray();
+                allTxs.forEach(t => {
+                    if (String(t.customerId) === String(custId)) {
+                        delete appData.users[currentUser].transactionsMap[t.id];
+                        updates[`transactions/${t.id}`] = null;
+                    }
+                });
                 
-                if (currentCustomerId === custId) {
+                if (String(currentCustomerId) === String(custId)) {
                     currentCustomerId = null;
                     syncWorkspacePanes();
                 }
 
-                await saveUserNode();
+                await applyUserUpdates(updates);
                 renderDashboard();
                 showToast("Müşteri silindi.", "success");
             });
@@ -1485,8 +1874,8 @@
 
         window.confirmDeleteTransaction = (txId) => {
             showConfirm("İşlemi Sil", "Bu hatalı işlemi silmek istiyor musunuz?", async () => {
-                appData.users[currentUser].transactions = appData.users[currentUser].transactions.filter(t => t.id !== txId);
-                await saveUserNode();
+                delete appData.users[currentUser].transactionsMap[txId];
+                await applyUserUpdates({ [`transactions/${txId}`]: null });
                 showToast("İşlem silindi.", "success");
                 renderDashboard();
                 renderCustomerDetail();
@@ -1512,12 +1901,16 @@
             
             document.querySelectorAll('#sale-fields input').forEach(inp => inp.required = isSale);
             document.getElementById('tx-date').value = new Date().toISOString().split('T')[0];
+
+            if (isSale) {
+                populateTransactionTemplateSelect();
+            }
             
             window.openModal('transaction-modal');
         };
 
         window.openEditTransactionModal = (txId) => {
-            const tx = appData.users[currentUser].transactions.find(t => t.id === txId);
+            const tx = appData.users[currentUser]?.transactionsMap?.[txId];
             if(!tx) return;
 
             document.getElementById('tx-edit-id').value = tx.id;
@@ -1539,6 +1932,7 @@
             document.getElementById('tx-date').value = tx.date;
 
             if(isSale) {
+                populateTransactionTemplateSelect();
                 document.getElementById('tx-item').value = tx.item || '';
                 document.getElementById('tx-qty').value = tx.qty || '';
                 document.getElementById('tx-price').value = tx.price || '';
@@ -1552,7 +1946,7 @@
         
         window.openEditCustomerModal = () => {
             if (!currentCustomerId || !appData.users[currentUser]) return;
-            const customer = appData.users[currentUser].customers.find(c => c.id === currentCustomerId);
+            const customer = appData.users[currentUser].customersMap?.[currentCustomerId];
             if (!customer) return;
 
             document.getElementById('edit-customer-name').value = customer.name || '';
@@ -1651,11 +2045,11 @@
 
         window.exportCustomerToExcel = async () => {
             if (!currentUser || !currentCustomerId || !appData.users[currentUser]) return;
-            const customer = appData.users[currentUser].customers.find(c => c.id === currentCustomerId);
+            const customer = appData.users[currentUser].customersMap?.[currentCustomerId];
             if (!customer) return;
 
-            const txs = (appData.users[currentUser].transactions || [])
-                .filter(t => t.customerId === currentCustomerId)
+            const txs = getTransactionsArray()
+                .filter(t => String(t.customerId) === String(currentCustomerId))
                 .sort((a,b) => new Date(a.date) - new Date(b.date));
 
             const bal = getCustomerBalance(currentCustomerId);
@@ -1710,11 +2104,11 @@
 
         window.exportCustomerToPDF = async () => {
             if (!currentUser || !currentCustomerId || !appData.users[currentUser]) return;
-            const customer = appData.users[currentUser].customers.find(c => c.id === currentCustomerId);
+            const customer = appData.users[currentUser].customersMap?.[currentCustomerId];
             if (!customer) return;
 
-            const txs = (appData.users[currentUser].transactions || [])
-                .filter(t => t.customerId === currentCustomerId)
+            const txs = getTransactionsArray()
+                .filter(t => String(t.customerId) === String(currentCustomerId))
                 .sort((a,b) => new Date(a.date) - new Date(b.date));
 
             const bal = getCustomerBalance(currentCustomerId);
@@ -1777,7 +2171,7 @@
 
         window.exportAllCustomersToExcel = async () => {
             if (!currentUser || !appData.users[currentUser]) return;
-            const customers = [...(appData.users[currentUser].customers || [])]
+            const customers = getCustomersArray()
                 .sort((a, b) => a.name.localeCompare(b.name, 'tr'));
 
             if (customers.length === 0) {
@@ -1833,7 +2227,7 @@
 
         window.exportAllCustomersToPDF = async () => {
             if (!currentUser || !appData.users[currentUser]) return;
-            const customers = [...(appData.users[currentUser].customers || [])]
+            const customers = getCustomersArray()
                 .sort((a, b) => a.name.localeCompare(b.name, 'tr'));
 
             if (customers.length === 0) {
@@ -1904,10 +2298,12 @@
             const name = document.getElementById('new-customer-name').value.trim();
             const phone = document.getElementById('new-customer-phone').value.trim();
             if(name) {
-                if(!appData.users[currentUser].customers) appData.users[currentUser].customers = [];
-                const newId = Date.now().toString();
-                appData.users[currentUser].customers.push({ id: newId, name, phone });
-                await saveUserNode();
+                if(!appData.users[currentUser].customersMap) appData.users[currentUser].customersMap = {};
+                const newId = generateUniqueId('cust');
+                const customerObj = { id: newId, name, phone };
+                appData.users[currentUser].customersMap[newId] = customerObj;
+
+                await applyUserUpdates({ [`customers/${newId}`]: customerObj });
                 closeModal('add-customer-modal');
                 showToast('Müşteri eklendi', 'success');
                 
@@ -1925,11 +2321,11 @@
             const phone = document.getElementById('edit-customer-phone').value.trim();
             
             if(name && currentCustomerId) {
-                const customer = appData.users[currentUser].customers.find(c => c.id === currentCustomerId);
+                const customer = appData.users[currentUser].customersMap?.[currentCustomerId];
                 if (customer) {
                     customer.name = name;
                     customer.phone = phone;
-                    await saveUserNode();
+                    await applyUserUpdates({ [`customers/${currentCustomerId}`]: customer });
                     
                     document.getElementById('detail-customer-name').textContent = customer.name;
                     document.getElementById('detail-customer-avatar').textContent = customer.name.charAt(0).toUpperCase();
@@ -1949,44 +2345,31 @@
             const amount = parseFloat(document.getElementById('tx-total').value);
             
             if(amount > 0) {
-                if(!appData.users[currentUser].transactions) appData.users[currentUser].transactions = [];
+                if(!appData.users[currentUser].transactionsMap) appData.users[currentUser].transactionsMap = {};
 
-                if(editId) {
-                    const tx = appData.users[currentUser].transactions.find(t => t.id == editId);
-                    if(tx) {
-                        tx.amount = amount;
-                        tx.date = document.getElementById('tx-date').value;
-                        if(isSale) {
-                            tx.item = document.getElementById('tx-item').value;
-                            tx.qty = parseFloat(document.getElementById('tx-qty').value);
-                            tx.price = parseFloat(document.getElementById('tx-price').value);
-                            tx.location = document.getElementById('tx-location').value;
-                        } else {
-                            tx.paymentType = document.getElementById('tx-payment-type').value;
-                        }
-                    }
+                const txId = editId || generateUniqueId('tx');
+                const existingTx = editId ? appData.users[currentUser].transactionsMap[txId] : null;
+
+                const tx = {
+                    id: txId,
+                    customerId: existingTx ? existingTx.customerId : currentCustomerId,
+                    type: isSale ? 'sale' : 'payment',
+                    amount: amount,
+                    date: document.getElementById('tx-date').value
+                };
+
+                if(isSale) {
+                    tx.item = document.getElementById('tx-item').value.trim();
+                    tx.qty = parseFloat(document.getElementById('tx-qty').value);
+                    tx.price = parseFloat(document.getElementById('tx-price').value);
+                    tx.location = document.getElementById('tx-location').value.trim();
                 } else {
-                    const tx = {
-                        id: Date.now(),
-                        customerId: currentCustomerId,
-                        type: isSale ? 'sale' : 'payment',
-                        amount: amount,
-                        date: document.getElementById('tx-date').value
-                    };
-
-                    if(isSale) {
-                        tx.item = document.getElementById('tx-item').value;
-                        tx.qty = parseFloat(document.getElementById('tx-qty').value);
-                        tx.price = parseFloat(document.getElementById('tx-price').value);
-                        tx.location = document.getElementById('tx-location').value;
-                    } else {
-                        tx.paymentType = document.getElementById('tx-payment-type').value;
-                    }
-
-                    appData.users[currentUser].transactions.push(tx);
+                    tx.paymentType = document.getElementById('tx-payment-type').value;
                 }
 
-                await saveUserNode();
+                appData.users[currentUser].transactionsMap[txId] = tx;
+                await applyUserUpdates({ [`transactions/${txId}`]: tx });
+
                 closeModal('transaction-modal');
                 showToast(editId ? 'İşlem güncellendi' : 'İşlem kaydedildi', 'success');
                 renderDashboard();
@@ -2004,7 +2387,8 @@
                 return showToast("Kullanıcı adında nokta (.) veya özel karakter kullanmayın.", "error");
             }
 
-            if(appData.users[newName]) {
+            const remoteExisting = await fetchSingleUserFromFirebase(newName);
+            if(remoteExisting || appData.users[newName]) {
                 return showToast("Bu kullanıcı adı zaten kullanımda!", "error");
             }
 
@@ -2022,8 +2406,9 @@
             delete appData.users[oldUser];
             currentUser = newName;
 
-            await saveUserNode(newName);
+            await saveFullUserNode(newName);
             await deleteUserNode(oldUser);
+            subscribeToActiveUser(newName);
 
             localStorage.setItem('veresiye_last_user', newName);
             document.getElementById('login-username').value = newName;
@@ -2041,8 +2426,10 @@
                 return showToast("Şifre 6 haneli rakam olmalıdır.", "error");
             }
 
-            appData.users[currentUser].pin = newPin;
-            await saveUserNode();
+            const newHash = await hashPin(newPin);
+            appData.users[currentUser].pinHash = newHash;
+            appData.users[currentUser].pin = null;
+            await applyUserUpdates({ pinHash: newHash, pin: null });
             document.getElementById('change-password-form').reset();
             showToast("Şifreniz güncellendi.", "success");
         };
