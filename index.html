@@ -9,18 +9,33 @@
     <meta name="theme-color" content="#6366f1">
     <title>Gelişmiş Veresiye Defteri</title>
     
-    <!-- Özel Şık Uygulama Simgesi (Favicon ve Ana Ekran İkonu) -->
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%236366f1'><path d='M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-2 10h-4v4h-2v-4H7v-2h4V7h2v4h4v2z'/></svg>">
+    <!-- Özel Hesap Makinesi Uygulama Simgesi (Favicon ve Ana Ekran İkonu) -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236366f1' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><rect x='4' y='2' width='16' height='20' rx='3' fill='%23eef2ff'/><line x1='8' y1='6' x2='16' y2='6'/><circle cx='8' cy='10' r='0.8' fill='%236366f1'/><circle cx='12' cy='10' r='0.8' fill='%236366f1'/><circle cx='16' cy='10' r='0.8' fill='%236366f1'/><circle cx='8' cy='14' r='0.8' fill='%236366f1'/><circle cx='12' cy='14' r='0.8' fill='%236366f1'/><circle cx='16' cy='14' r='0.8' fill='%236366f1'/><circle cx='8' cy='18' r='0.8' fill='%236366f1'/><circle cx='12' cy='18' r='0.8' fill='%236366f1'/><circle cx='16' cy='18' r='0.8' fill='%236366f1'/></svg>">
     <link id="apple-touch-icon" rel="apple-touch-icon" sizes="180x180">
     <link id="app-manifest" rel="manifest">
 
     <script>
         (function setupAppIcon() {
+            // Ana ekrana eklendiğinde hesap makinesi logosu görünmesi için 512x512 PNG üretimi
             const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
-                <rect width="512" height="512" fill="#f8fafc"/>
-                <svg x="64" y="64" width="384" height="384" viewBox="0 0 24 24" fill="#6366f1">
-                    <path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-2 10h-4v4h-2v-4H7v-2h4V7h2v4h4v2z"/>
-                </svg>
+                <defs>
+                    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#4f46e5"/>
+                        <stop offset="100%" stop-color="#6366f1"/>
+                    </linearGradient>
+                </defs>
+                <rect width="512" height="512" rx="112" fill="url(#bgGrad)"/>
+                <rect x="136" y="88" width="240" height="336" rx="40" fill="none" stroke="#ffffff" stroke-width="26"/>
+                <rect x="176" y="132" width="160" height="52" rx="12" fill="rgba(255,255,255,0.22)" stroke="#ffffff" stroke-width="18"/>
+                <circle cx="192" cy="238" r="16" fill="#ffffff"/>
+                <circle cx="256" cy="238" r="16" fill="#ffffff"/>
+                <circle cx="320" cy="238" r="16" fill="#ffffff"/>
+                <circle cx="192" cy="298" r="16" fill="#ffffff"/>
+                <circle cx="256" cy="298" r="16" fill="#ffffff"/>
+                <circle cx="320" cy="298" r="16" fill="#ffffff"/>
+                <circle cx="192" cy="358" r="16" fill="#ffffff"/>
+                <circle cx="256" cy="358" r="16" fill="#ffffff"/>
+                <circle cx="320" cy="358" r="18" fill="#34d399"/>
             </svg>`;
 
             const svgBlob = new Blob([iconSvg], { type: "image/svg+xml;charset=utf-8" });
@@ -45,7 +60,7 @@
                     short_name: "Veresiye Defteri",
                     start_url: window.location.href,
                     display: "standalone",
-                    background_color: "#f8fafc",
+                    background_color: "#4f46e5",
                     theme_color: "#6366f1",
                     icons: [
                         {
@@ -127,7 +142,6 @@
             -ms-user-select: none !important;
             -webkit-touch-callout: none !important;
             -webkit-tap-highlight-color: transparent;
-            touch-action: manipulation;
         }
 
         input, textarea, select {
@@ -139,21 +153,24 @@
             font-size: 16px !important;
         }
 
-        html, body {
+        html {
             width: 100%;
             min-height: 100%;
             overflow-x: hidden;
-            background-color: #f8fafc;
-            color: #0f172a;
-            transition: background-color 0.3s, color 0.3s;
-            overscroll-behavior-y: none;
+            overflow-y: auto;
+            scroll-behavior: smooth;
         }
 
         body {
+            width: 100%;
+            min-height: 100vh;
             margin: 0;
             padding: 0;
-            display: flex;
-            flex-direction: column;
+            overflow-x: hidden;
+            overflow-y: auto;
+            background-color: #f8fafc;
+            color: #0f172a;
+            transition: background-color 0.3s, color 0.3s;
         }
         
         .card-panel {
@@ -198,7 +215,7 @@
             color: white;
         }
 
-        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
         ::-webkit-scrollbar-track { background: transparent; }
         ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
         html.dark ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.2); }
@@ -211,21 +228,117 @@
         
         .toast-enter { transform: translateY(100%); opacity: 0; }
         .toast-enter-active { transform: translateY(0); opacity: 1; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+
+        /* --- HESAPLAMA MAKİNESİ LOGOSU GÖRSEL EFEKTLERİ --- */
+        /* Toplam döngü: 9 tuş x 0.22s = ~2.0s sırayla parlama + 2.0s bekleme = 4.2s toplam döngü */
+        @keyframes calcKeySequentialGlow {
+            0%, 100% {
+                opacity: 0.45;
+                transform: scale(1);
+                filter: none;
+            }
+            6% {
+                opacity: 1;
+                transform: scale(1.45);
+                filter: drop-shadow(0 0 6px currentColor);
+            }
+            16% {
+                opacity: 0.45;
+                transform: scale(1);
+                filter: none;
+            }
+        }
+
+        @keyframes calcBodyShimmer {
+            0% {
+                transform: translateX(-140%) skewX(-22deg);
+                opacity: 0;
+            }
+            12% {
+                opacity: 0.65;
+            }
+            38% {
+                transform: translateX(240%) skewX(-22deg);
+                opacity: 0;
+            }
+            100% {
+                transform: translateX(240%) skewX(-22deg);
+                opacity: 0;
+            }
+        }
+
+        @keyframes calcAuraPulse {
+            0%, 48%, 100% {
+                box-shadow: 0 8px 25px -5px rgba(99, 102, 241, 0.35), inset 0 1px 1px rgba(255, 255, 255, 0.35);
+            }
+            24% {
+                box-shadow: 0 10px 32px -2px rgba(99, 102, 241, 0.6), 0 0 18px rgba(129, 140, 248, 0.45), inset 0 1px 1px rgba(255, 255, 255, 0.5);
+            }
+        }
+
+        .calc-logo-badge {
+            position: relative;
+            overflow: hidden;
+            animation: calcAuraPulse 4.2s ease-in-out infinite;
+        }
+
+        .calc-logo-badge::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 55%;
+            height: 100%;
+            background: linear-gradient(
+                90deg,
+                rgba(255, 255, 255, 0) 0%,
+                rgba(255, 255, 255, 0.55) 50%,
+                rgba(255, 255, 255, 0) 100%
+            );
+            pointer-events: none;
+            animation: calcBodyShimmer 4.2s ease-in-out infinite;
+        }
+
+        .calc-key {
+            transform-box: fill-box;
+            transform-origin: center;
+            animation: calcKeySequentialGlow 4.2s ease-in-out infinite;
+        }
+        .calc-key-1 { animation-delay: 0.00s; }
+        .calc-key-2 { animation-delay: 0.22s; }
+        .calc-key-3 { animation-delay: 0.44s; }
+        .calc-key-4 { animation-delay: 0.66s; }
+        .calc-key-5 { animation-delay: 0.88s; }
+        .calc-key-6 { animation-delay: 1.10s; }
+        .calc-key-7 { animation-delay: 1.32s; }
+        .calc-key-8 { animation-delay: 1.54s; }
+        .calc-key-9 { animation-delay: 1.76s; }
     </style>
 </head>
-<body class="pb-10 lg:pb-6">
+<body class="pb-12">
 
     <div id="toast-container" class="fixed bottom-6 left-1/2 transform -translate-x-1/2 flex flex-col gap-3 w-full max-w-sm px-4 z-[9999] pointer-events-none"></div>
 
     <!-- GİRİŞ / KAYIT SEÇİM EKRANI -->
-    <div id="auth-choice-view" class="flex-1 flex items-center justify-center p-4 sm:p-6 lg:p-10 min-h-screen">
+    <div id="auth-choice-view" class="min-h-screen flex items-center justify-center p-4 sm:p-6 lg:p-10">
         <div class="card-panel rounded-3xl w-full max-w-md lg:max-w-4xl overflow-hidden grid grid-cols-1 lg:grid-cols-2 shadow-xl">
             <!-- Sol Tanıtım Alanı (Masaüstünde görünür) -->
             <div class="hidden lg:flex flex-col justify-between p-10 bg-gradient-to-br from-indigo-600 via-indigo-700 to-slate-900 text-white">
                 <div>
-                    <div class="w-14 h-14 rounded-2xl bg-white/15 backdrop-blur-md flex items-center justify-center mb-6 border border-white/20">
-                        <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path>
+                    <!-- Sırayla Işık Efektli ve Parıltılı Hesap Makinesi Logosu -->
+                    <div class="calc-logo-badge w-16 h-16 rounded-2xl bg-white/15 backdrop-blur-md flex items-center justify-center mb-6 border border-white/25">
+                        <svg class="w-9 h-9 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="4" y="2" width="16" height="20" rx="3"></rect>
+                            <line x1="8" y1="6" x2="16" y2="6"></line>
+                            <circle class="calc-key calc-key-1" cx="8" cy="10" r="1.05" fill="currentColor" stroke="none"></circle>
+                            <circle class="calc-key calc-key-2" cx="12" cy="10" r="1.05" fill="currentColor" stroke="none"></circle>
+                            <circle class="calc-key calc-key-3" cx="16" cy="10" r="1.05" fill="currentColor" stroke="none"></circle>
+                            <circle class="calc-key calc-key-4" cx="8" cy="14" r="1.05" fill="currentColor" stroke="none"></circle>
+                            <circle class="calc-key calc-key-5" cx="12" cy="14" r="1.05" fill="currentColor" stroke="none"></circle>
+                            <circle class="calc-key calc-key-6" cx="16" cy="14" r="1.05" fill="currentColor" stroke="none"></circle>
+                            <circle class="calc-key calc-key-7" cx="8" cy="18" r="1.05" fill="currentColor" stroke="none"></circle>
+                            <circle class="calc-key calc-key-8" cx="12" cy="18" r="1.05" fill="currentColor" stroke="none"></circle>
+                            <circle class="calc-key calc-key-9" cx="16" cy="18" r="1.15" fill="#6ee7b7" stroke="none"></circle>
                         </svg>
                     </div>
                     <h2 class="text-3xl font-bold tracking-tight mb-3">Gelişmiş Veresiye Defteri</h2>
@@ -249,9 +362,20 @@
 
             <!-- Sağ Seçim Alanı -->
             <div class="p-8 sm:p-10 lg:p-12 text-center flex flex-col justify-center">
-                <div class="lg:hidden bg-indigo-100 dark:bg-indigo-500/20 w-20 h-20 rounded-2xl flex items-center justify-center mx-auto mb-6 border border-indigo-200 dark:border-indigo-500/30 shadow-lg">
-                    <svg class="w-10 h-10 text-indigo-600 dark:text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path>
+                <!-- Mobil ve Tablet için Sırayla Işık Efektli ve Parıltılı Hesap Makinesi Logosu -->
+                <div class="lg:hidden calc-logo-badge bg-gradient-to-br from-indigo-500 to-indigo-700 w-20 h-20 rounded-2xl flex items-center justify-center mx-auto mb-6 border border-indigo-400/40 text-white">
+                    <svg class="w-11 h-11 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="4" y="2" width="16" height="20" rx="3"></rect>
+                        <line x1="8" y1="6" x2="16" y2="6"></line>
+                        <circle class="calc-key calc-key-1" cx="8" cy="10" r="1.05" fill="currentColor" stroke="none"></circle>
+                        <circle class="calc-key calc-key-2" cx="12" cy="10" r="1.05" fill="currentColor" stroke="none"></circle>
+                        <circle class="calc-key calc-key-3" cx="16" cy="10" r="1.05" fill="currentColor" stroke="none"></circle>
+                        <circle class="calc-key calc-key-4" cx="8" cy="14" r="1.05" fill="currentColor" stroke="none"></circle>
+                        <circle class="calc-key calc-key-5" cx="12" cy="14" r="1.05" fill="currentColor" stroke="none"></circle>
+                        <circle class="calc-key calc-key-6" cx="16" cy="14" r="1.05" fill="currentColor" stroke="none"></circle>
+                        <circle class="calc-key calc-key-7" cx="8" cy="18" r="1.05" fill="currentColor" stroke="none"></circle>
+                        <circle class="calc-key calc-key-8" cx="12" cy="18" r="1.05" fill="currentColor" stroke="none"></circle>
+                        <circle class="calc-key calc-key-9" cx="16" cy="18" r="1.15" fill="#6ee7b7" stroke="none"></circle>
                     </svg>
                 </div>
                 <h1 class="text-3xl font-bold tracking-tight text-slate-800 dark:text-white mb-2">Veresiye Defteri</h1>
@@ -270,7 +394,7 @@
     </div>
 
     <!-- GİRİŞ YAP EKRANI -->
-    <div id="login-view" class="hidden flex-1 flex items-center justify-center p-4 sm:p-6 min-h-screen">
+    <div id="login-view" class="hidden min-h-screen flex items-center justify-center p-4 sm:p-6">
         <div class="card-panel rounded-3xl w-full max-w-md lg:max-w-lg p-8 sm:p-10 relative overflow-hidden shadow-xl">
             <button onclick="switchAuthMode('choice')" class="mb-6 text-slate-500 hover:text-slate-800 dark:hover:text-white flex items-center gap-1 text-sm font-medium">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg> Geri
@@ -295,7 +419,7 @@
     </div>
 
     <!-- KAYIT OL EKRANI -->
-    <div id="register-view" class="hidden flex-1 flex items-center justify-center p-4 sm:p-6 min-h-screen">
+    <div id="register-view" class="hidden min-h-screen flex items-center justify-center p-4 sm:p-6">
         <div class="card-panel rounded-3xl w-full max-w-md lg:max-w-lg p-8 sm:p-10 relative overflow-hidden shadow-xl">
             <button onclick="switchAuthMode('choice')" class="mb-6 text-slate-500 hover:text-slate-800 dark:hover:text-white flex items-center gap-1 text-sm font-medium">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg> Geri
@@ -319,8 +443,8 @@
         </div>
     </div>
 
-    <!-- ANA ÇALIŞMA ALANI (TELEFON, TABLET & BİLGİSAYAR UYUMLU) -->
-    <div id="dashboard-view" class="hidden flex-1 flex-col">
+    <!-- ANA ÇALIŞMA ALANI (TELEFON, TABLET & BİLGİSAYAR UYUMLU - KAYDIRILABİLİR) -->
+    <div id="dashboard-view" class="hidden min-h-screen flex flex-col">
         <!-- Üst Gezinme Çubuğu -->
         <header class="card-panel sticky top-0 z-20 border-t-0 border-l-0 border-r-0 rounded-none mb-5 lg:mb-6">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex justify-between items-center gap-4">
@@ -330,8 +454,21 @@
                         <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
                     </button>
 
+                    <!-- Üst Çubuk Hesap Makinesi Logosu -->
                     <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold shrink-0 shadow-sm">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path></svg>
+                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="4" y="2" width="16" height="20" rx="3"></rect>
+                            <line x1="8" y1="6" x2="16" y2="6"></line>
+                            <circle cx="8" cy="10" r="0.8" fill="currentColor"></circle>
+                            <circle cx="12" cy="10" r="0.8" fill="currentColor"></circle>
+                            <circle cx="16" cy="10" r="0.8" fill="currentColor"></circle>
+                            <circle cx="8" cy="14" r="0.8" fill="currentColor"></circle>
+                            <circle cx="12" cy="14" r="0.8" fill="currentColor"></circle>
+                            <circle cx="16" cy="14" r="0.8" fill="currentColor"></circle>
+                            <circle cx="8" cy="18" r="0.8" fill="currentColor"></circle>
+                            <circle cx="12" cy="18" r="0.8" fill="currentColor"></circle>
+                            <circle cx="16" cy="18" r="0.8" fill="currentColor"></circle>
+                        </svg>
                     </div>
                     <div class="min-w-0">
                         <div class="flex items-center gap-2">
@@ -364,8 +501,8 @@
             </div>
         </header>
 
-        <!-- ANA İÇERİK IZGARASI: Mobilde Tek Sütun, Bilgisayar ve Yatay Tablette Sol (Liste) + Sağ (Detay) -->
-        <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8">
+        <!-- ANA İÇERİK IZGARASI: Sayfa doğal olarak aşağı kayar, içerik kesilmez -->
+        <main class="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-16">
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
                 
                 <!-- SOL PANEL: Özet Bakiye + Müşteri Arama ve Listesi -->
@@ -422,8 +559,8 @@
                         </div>
                     </div>
                     
-                    <!-- Müşteri Kartları -->
-                    <div id="customer-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-1 gap-3 lg:max-h-[calc(100vh-385px)] lg:overflow-y-auto lg:pr-1"></div>
+                    <!-- Müşteri Kartları (Tam liste halinde aşağı doğru kayar) -->
+                    <div id="customer-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-1 gap-3"></div>
                     
                     <div id="empty-state" class="hidden card-panel rounded-3xl text-center py-12 px-6">
                         <div class="w-14 h-14 bg-slate-100 dark:bg-white/5 rounded-full flex items-center justify-center mx-auto mb-3">
@@ -434,7 +571,7 @@
                     </div>
                 </section>
 
-                <!-- SAĞ PANEL: Müşteri Detayı ve İşlem Geçmişi -->
+                <!-- SAĞ PANEL: Müşteri Detayı ve Tek Tip İşlem Geçmişi -->
                 <section id="right-pane" class="hidden lg:block lg:col-span-7 xl:col-span-8">
                     <!-- Masaüstünde Henüz Müşteri Seçilmediğinde Gösterilen Karşılama Paneli -->
                     <div id="desktop-empty-detail" class="hidden card-panel rounded-3xl p-12 text-center flex-col items-center justify-center min-h-[520px]">
@@ -445,7 +582,7 @@
                         <p class="text-slate-500 dark:text-slate-400 text-sm max-w-md">Satış eklemek, ödeme almak veya hesap ekstresini görüntülemek için sol taraftaki listeden bir müşteri seçin.</p>
                     </div>
 
-                    <!-- Seçili Müşterinin Detay ve İşlem Ekranı (Müşteri seçilince sağ alanın tamamını kaplar) -->
+                    <!-- Seçili Müşterinin Detay ve İşlem Ekranı -->
                     <div id="customer-detail-wrapper" class="hidden space-y-6">
                         <!-- Müşteri Başlık ve Bakiye Kartı -->
                         <div class="card-panel rounded-3xl p-6 sm:p-8 shadow-sm">
@@ -488,7 +625,7 @@
                             </div>
                         </div>
 
-                        <!-- İşlem Geçmişi Bölümü -->
+                        <!-- İşlem Geçmişi Bölümü (Tüm Cihazlarda Tek Tip Birleşik Kart Görünümü) -->
                         <div class="card-panel rounded-3xl p-5 sm:p-6">
                             <div class="flex flex-wrap justify-between items-center gap-3 mb-5">
                                 <h3 class="text-lg font-bold text-slate-800 dark:text-white flex items-center gap-2">
@@ -507,25 +644,8 @@
                                 </div>
                             </div>
 
-                            <!-- Mobilde Kart Listesi -->
-                            <div id="transaction-list" class="md:hidden space-y-3"></div>
-
-                            <!-- Tablet ve Bilgisayarda Düzenli Tablo Görünümü -->
-                            <div id="transaction-table-wrapper" class="hidden overflow-x-auto rounded-2xl border border-slate-200 dark:border-white/10">
-                                <table class="w-full text-left border-collapse">
-                                    <thead>
-                                        <tr class="bg-slate-50 dark:bg-white/5 text-slate-500 dark:text-slate-400 text-xs uppercase tracking-wider border-b border-slate-200 dark:border-white/10">
-                                            <th class="py-3.5 px-4 font-semibold">Tarih</th>
-                                            <th class="py-3.5 px-4 font-semibold">İşlem / Malın Cinsi</th>
-                                            <th class="py-3.5 px-4 font-semibold">Miktar & Birim Fiyat</th>
-                                            <th class="py-3.5 px-4 font-semibold">Yer / Ödeme Türü</th>
-                                            <th class="py-3.5 px-4 font-semibold text-right">Tutar</th>
-                                            <th class="py-3.5 px-4 font-semibold text-right">İşlem</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody id="transaction-table-body" class="divide-y divide-slate-100 dark:divide-white/5 text-sm"></tbody>
-                                </table>
-                            </div>
+                            <!-- Tek Tip İşlem Kart Listesi (Telefon, Tablet ve Bilgisayarda Aynı Şık Görünüm) -->
+                            <div id="transaction-list" class="space-y-3"></div>
 
                             <div id="tx-empty-state" class="hidden rounded-2xl text-center py-12 border border-dashed border-slate-200 dark:border-white/10">
                                 <p class="text-slate-500 dark:text-slate-400 text-sm">Bu müşteriye ait henüz bir işlem kaydı yok.</p>
@@ -830,7 +950,6 @@
                 const hashArray = Array.from(new Uint8Array(hashBuffer));
                 return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
             }
-            // Fallback (HTTPS dışı yerel dosya testleri için)
             let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
             const str = `veresiye_pin_v1:${pin}`;
             for (let i = 0; i < str.length; i++) {
@@ -849,14 +968,12 @@
                 const computed = await hashPin(rawPin);
                 return userRecord.pinHash === computed;
             }
-            // Eski düz metin PIN uyumluluğu
             if (userRecord.pin && String(userRecord.pin) === String(rawPin)) {
                 return true;
             }
             return false;
         }
 
-        // Eski dizi (array) veya nesne (map) yapısındaki koleksiyonları normalize etme
         function normalizeMapCollection(rawCollection, idPrefix = 'item') {
             if (!rawCollection) return {};
             if (Array.isArray(rawCollection)) {
@@ -915,7 +1032,7 @@
             inputEl.value = inputEl.value.replace(/\D/g, '').slice(0, 6);
         };
 
-        // Ekranda yazı seçme, basılı tutma menüsü ve parmakla/çift dokunuşla büyüme engeli
+        // Ekranda istenmeyen metin seçimini engelle (kaydırmayı kesinlikle engellemez)
         (function lockScreenInteractions() {
             const isEditable = (el) => {
                 if (!el || !el.tagName) return false;
@@ -931,25 +1048,6 @@
 
             document.addEventListener('selectstart', (e) => {
                 if (!isEditable(e.target)) {
-                    e.preventDefault();
-                }
-            }, { passive: false });
-
-            document.addEventListener('gesturestart', (e) => e.preventDefault(), { passive: false });
-            document.addEventListener('gesturechange', (e) => e.preventDefault(), { passive: false });
-            document.addEventListener('gestureend', (e) => e.preventDefault(), { passive: false });
-
-            let lastTouchEnd = 0;
-            document.addEventListener('touchend', (e) => {
-                const now = Date.now();
-                if (now - lastTouchEnd <= 300) {
-                    e.preventDefault();
-                }
-                lastTouchEnd = now;
-            }, { passive: false });
-
-            document.addEventListener('touchmove', (e) => {
-                if (e.touches && e.touches.length > 1) {
                     e.preventDefault();
                 }
             }, { passive: false });
@@ -1037,7 +1135,6 @@
             }
         });
 
-        // Yalnızca oturum açan kullanıcının kendi düğümünü canlı dinle
         function subscribeToActiveUser(username) {
             if (typeof activeUserUnsubscribe === 'function') {
                 activeUserUnsubscribe();
@@ -1088,7 +1185,6 @@
             }
         });
 
-        // Granular (yol bazlı) güncelleme: iki cihazdan aynı anda yapılan işlemler birbirini ezmez
         async function applyUserUpdates(updatesMap, username = currentUser) {
             if (!username) return;
             persistLocalCache();
@@ -1251,9 +1347,7 @@
             syncWorkspacePanes();
             renderDashboard();
             renderCustomerDetail();
-            if (window.innerWidth < 1024) {
-                window.scrollTo(0, 0);
-            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
         };
 
         // --- AUTH İŞLEMLERİ ---
@@ -1354,7 +1448,6 @@
                     return showToast("Hatalı şifre!", "error");
                 }
 
-                // Eski düz metin PIN veya eski dizi yapısını otomatik güncelle
                 if (!userRecord.pinHash || userRecord.pin) {
                     userRecord.pinHash = await hashPin(pin);
                     userRecord.pin = null;
@@ -1708,89 +1801,53 @@
             document.getElementById('tx-count-badge').textContent = txs.length;
 
             const list = document.getElementById('transaction-list');
-            const tableBody = document.getElementById('transaction-table-body');
-            const tableWrapper = document.getElementById('transaction-table-wrapper');
             const empty = document.getElementById('tx-empty-state');
             
             list.innerHTML = '';
-            tableBody.innerHTML = '';
             
             if(txs.length === 0) {
                 empty.classList.remove('hidden');
                 list.classList.add('hidden');
-                tableWrapper.classList.add('hidden');
-                tableWrapper.classList.remove('md:block');
             } else {
                 empty.classList.add('hidden');
                 list.classList.remove('hidden');
-                tableWrapper.classList.remove('hidden');
-                tableWrapper.classList.add('md:block');
                 
                 txs.forEach(tx => {
                     const isSale = tx.type === 'sale';
-                    const bg = isSale ? 'bg-rose-50 dark:bg-rose-500/10 border-rose-100 dark:border-rose-500/20' : 'bg-emerald-50 dark:bg-emerald-500/10 border-emerald-100 dark:border-emerald-500/20';
+                    const bg = isSale ? 'bg-rose-50/90 dark:bg-rose-500/10 border-rose-200/80 dark:border-rose-500/25' : 'bg-emerald-50/90 dark:bg-emerald-500/10 border-emerald-200/80 dark:border-emerald-500/25';
                     const color = isSale ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-600 dark:text-emerald-400';
+                    const badge = isSale
+                        ? `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold bg-rose-100 dark:bg-rose-500/20 text-rose-700 dark:text-rose-300">Satış</span>`
+                        : `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300">Ödeme</span>`;
                     const formattedDate = dateFmt.format(new Date(tx.date));
                     const safeTxId = String(tx.id).replace(/'/g, "\\'");
                     
-                    // Mobil Kart Görünümü
-                    let details = isSale 
-                        ? `<p class="font-bold text-slate-800 dark:text-white text-base">${tx.item}</p><p class="text-xs text-slate-500 dark:text-slate-400">Miktar: ${tx.qty} ${tx.price ? `x ₺${tx.price}` : ''} ${tx.location ? ` | Yer: ${tx.location}` : ''}</p>`
-                        : `<p class="font-bold text-slate-800 dark:text-white text-base">Ödeme Alındı</p><p class="text-xs text-slate-500 dark:text-slate-400">Tür: ${tx.paymentType}</p>`;
+                    const subInfo = isSale 
+                        ? `Miktar: ${tx.qty} ${tx.price ? `× ${currencyFmt.format(tx.price)}` : ''}${tx.location ? ` • Yer: ${tx.location}` : ''}`
+                        : `Ödeme Türü: ${tx.paymentType || 'Nakit'}`;
 
                     list.innerHTML += `
-                        <div class="card-panel p-4 rounded-2xl flex justify-between items-center ${bg}">
-                            <div class="min-w-0 pr-2">
-                                ${details}
-                                <span class="block text-[11px] font-medium text-slate-400 mt-1">${formattedDate}</span>
+                        <div class="card-panel p-4 sm:p-5 rounded-2xl flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 ${bg}">
+                            <div class="min-w-0 flex-1">
+                                <div class="flex items-center gap-2 flex-wrap mb-1">
+                                    ${badge}
+                                    <p class="font-bold text-slate-800 dark:text-white text-base truncate">${isSale ? tx.item : 'Ödeme Alındı'}</p>
+                                </div>
+                                <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300">${subInfo}</p>
+                                <span class="block text-[11px] font-medium text-slate-400 mt-1.5">${formattedDate}</span>
                             </div>
-                            <div class="flex items-center gap-2 shrink-0">
-                                <span class="text-base font-bold ${color}">${isSale ? '+' : '-'}${currencyFmt.format(tx.amount)}</span>
-                                <button onclick="openEditTransactionModal('${safeTxId}')" class="p-2 rounded-xl bg-white/50 dark:bg-white/10 text-indigo-500 hover:bg-indigo-100 transition-colors" title="Düzenle">
-                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
-                                </button>
-                                <button onclick="confirmDeleteTransaction('${safeTxId}')" class="p-2 rounded-xl bg-white/50 dark:bg-white/10 text-rose-500 hover:bg-rose-100 transition-colors" title="İşlemi Sil">
-                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
-                                </button>
-                            </div>
-                        </div>`;
-
-                    // Tablet & Bilgisayar Tablo Satırı
-                    const badge = isSale
-                        ? `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold bg-rose-100 dark:bg-rose-500/20 text-rose-700 dark:text-rose-300 mr-2">Satış</span>`
-                        : `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 mr-2">Ödeme</span>`;
-
-                    const qtyPriceText = isSale
-                        ? `${tx.qty} adet × ${currencyFmt.format(tx.price || 0)}`
-                        : '-';
-
-                    const locationOrPayText = isSale
-                        ? (tx.location || '-')
-                        : (tx.paymentType || 'Nakit');
-
-                    tableBody.innerHTML += `
-                        <tr class="hover:bg-slate-50/80 dark:hover:bg-white/5 transition-colors">
-                            <td class="py-3.5 px-4 text-slate-500 dark:text-slate-400 whitespace-nowrap font-medium">${formattedDate}</td>
-                            <td class="py-3.5 px-4 font-semibold text-slate-800 dark:text-white">
-                                ${badge}
-                                <span>${isSale ? tx.item : 'Ödeme Alındı'}</span>
-                            </td>
-                            <td class="py-3.5 px-4 text-slate-600 dark:text-slate-300 whitespace-nowrap">${qtyPriceText}</td>
-                            <td class="py-3.5 px-4 text-slate-600 dark:text-slate-300">${locationOrPayText}</td>
-                            <td class="py-3.5 px-4 font-bold text-right whitespace-nowrap ${color}">
-                                ${isSale ? '+' : '-'}${currencyFmt.format(tx.amount)}
-                            </td>
-                            <td class="py-3.5 px-4 text-right whitespace-nowrap">
-                                <div class="inline-flex items-center gap-1.5">
-                                    <button onclick="openEditTransactionModal('${safeTxId}')" class="p-1.5 rounded-lg bg-slate-100 dark:bg-white/10 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-100 transition-colors" title="Düzenle">
+                            <div class="flex items-center justify-between sm:justify-end gap-2.5 shrink-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-slate-200/60 dark:border-white/10">
+                                <span class="text-base sm:text-lg font-bold ${color}">${isSale ? '+' : '-'}${currencyFmt.format(tx.amount)}</span>
+                                <div class="flex items-center gap-1.5">
+                                    <button onclick="openEditTransactionModal('${safeTxId}')" class="p-2 rounded-xl bg-white/80 dark:bg-white/10 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-100 transition-colors" title="Düzenle">
                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
                                     </button>
-                                    <button onclick="confirmDeleteTransaction('${safeTxId}')" class="p-1.5 rounded-lg bg-slate-100 dark:bg-white/10 text-rose-500 hover:bg-rose-100 transition-colors" title="Sil">
+                                    <button onclick="confirmDeleteTransaction('${safeTxId}')" class="p-2 rounded-xl bg-white/80 dark:bg-white/10 text-rose-500 hover:bg-rose-100 transition-colors" title="İşlemi Sil">
                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
                                     </button>
                                 </div>
-                            </td>
-                        </tr>`;
+                            </div>
+                        </div>`;
                 });
             }
         }
